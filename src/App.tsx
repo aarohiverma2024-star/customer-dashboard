@@ -16,7 +16,6 @@ import { CustomerBattery, CustomerTab } from './types/customer';
 import {
   buildCustomerAlerts,
   deriveEffectiveStatus,
-  formatDateTimeIST,
 } from './utils/formatters';
 import { AccountView } from './components/AccountView';
 import { AlertSection } from './components/AlertSection';
@@ -205,7 +204,7 @@ function CustomerPortal() {
             onSignOut={signOut}
           />
         ) : (
-          <div className="space-y-4 animate-view-enter">
+          <div className="space-y-9 animate-view-enter">
             {activeTab === 'home' && (
               <>
                 <AlertSection alerts={alerts} />
@@ -217,74 +216,35 @@ function CustomerPortal() {
                   referenceNowMs={nowMs}
                 />
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-                  <PackLocationMap
-                    battery={battery}
-                    effectiveStatus={effectiveStatus}
-                    referenceNowMs={nowMs}
-                    heightClass="h-[220px]"
-                    compactHeader
-                    onOpenFullLocation={() => setActiveTab('location')}
-                  />
+                <div className="pt-4 border-t border-[#E6EAF0] grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                  <div className="lg:col-span-7">
+                    <PackLocationMap
+                      battery={battery}
+                      effectiveStatus={effectiveStatus}
+                      referenceNowMs={nowMs}
+                      variant="preview"
+                      onOpenFullLocation={() => setActiveTab('location')}
+                    />
+                  </div>
 
-                  <TripBreakdown
-                    battery={battery}
-                    compact
-                    onOpenFullTrips={() => setActiveTab('trips')}
-                  />
+                  <div className="lg:col-span-5 pt-6 border-t border-[#E6EAF0] lg:pt-0 lg:border-t-0 lg:border-l lg:pl-10">
+                    <TripBreakdown
+                      battery={battery}
+                      compact
+                      onOpenFullTrips={() => setActiveTab('trips')}
+                    />
+                  </div>
                 </div>
               </>
             )}
 
             {activeTab === 'location' && (
-              <>
-                <PackLocationMap
-                  battery={battery}
-                  effectiveStatus={effectiveStatus}
-                  referenceNowMs={nowMs}
-                  heightClass="h-[380px] sm:h-[460px]"
-                />
-
-                <section className="nmc-surface rounded-2xl overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-[#E4E9F0]">
-                    <h3 className="text-[14px] font-semibold text-[#111827]">
-                      GNSS fix details
-                    </h3>
-                  </div>
-                  <div className="divide-y divide-[#F1F5F9] text-[13px] tabular-nums">
-                    <div className="px-5 py-3 flex items-center justify-between gap-3">
-                      <span className="text-[#64748B]">Reporting cadence</span>
-                      <span className="font-medium text-[#111827]">
-                        Every 1 min while awake
-                      </span>
-                    </div>
-                    <div className="px-5 py-3 flex items-center justify-between gap-3">
-                      <span className="text-[#64748B]">Last GNSS fix</span>
-                      <span className="font-medium text-[#111827]">
-                        {battery.location.lastGnssFixIso
-                          ? formatDateTimeIST(battery.location.lastGnssFixIso)
-                          : 'Unavailable'}
-                      </span>
-                    </div>
-                    <div className="px-5 py-3 flex items-center justify-between gap-3">
-                      <span className="text-[#64748B]">Coordinates</span>
-                      <span className="font-mono text-[12px] font-medium text-[#111827]">
-                        {battery.location.lat != null && battery.location.lng != null
-                          ? `${battery.location.lat.toFixed(5)}, ${battery.location.lng.toFixed(5)}`
-                          : 'Unavailable'}
-                      </span>
-                    </div>
-                    <div className="px-5 py-3 flex items-center justify-between gap-3">
-                      <span className="text-[#64748B]">Accuracy radius</span>
-                      <span className="font-medium text-[#111827]">
-                        {battery.location.accuracyMeters != null
-                          ? `±${Math.round(battery.location.accuracyMeters)} m`
-                          : 'Unavailable'}
-                      </span>
-                    </div>
-                  </div>
-                </section>
-              </>
+              <PackLocationMap
+                battery={battery}
+                effectiveStatus={effectiveStatus}
+                referenceNowMs={nowMs}
+                variant="stage"
+              />
             )}
 
             {activeTab === 'trips' && (
