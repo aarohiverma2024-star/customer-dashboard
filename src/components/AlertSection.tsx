@@ -1,4 +1,3 @@
-import { AlertTriangle, BatteryWarning, WifiOff } from 'lucide-react';
 import { CustomerAlert } from '../types/customer';
 import { formatDateTimeIST } from '../utils/formatters';
 
@@ -10,67 +9,53 @@ export function AlertSection({ alerts }: AlertSectionProps) {
   if (alerts.length === 0) return null;
 
   return (
-    <section aria-label="Battery alerts" className="space-y-2.5">
+    <section aria-label="Battery alerts" className="space-y-3">
       {alerts.map((alert) => {
-        const style =
+        const accentHex =
           alert.type === 'fault'
-            ? {
-                container: 'bg-red-50/90 border-red-200',
-                iconWrap: 'text-[#EF4444]',
-                title: 'text-red-950',
-                body: 'text-red-900/90',
-                badge: 'bg-red-100 text-red-800',
-                Icon: AlertTriangle,
-              }
+            ? '#EF4444'
             : alert.type === 'low'
-            ? {
-                container: 'bg-amber-50/95 border-amber-200',
-                iconWrap: 'text-[#F59E0B]',
-                title: 'text-amber-950',
-                body: 'text-amber-900/90',
-                badge: 'bg-amber-100 text-amber-800',
-                Icon: BatteryWarning,
-              }
-            : {
-                container: 'bg-slate-100 border-slate-300',
-                iconWrap: 'text-[#334155]',
-                title: 'text-slate-900',
-                body: 'text-slate-700',
-                badge: 'bg-slate-200 text-slate-800',
-                Icon: WifiOff,
-              };
+            ? '#F59E0B'
+            : '#334155';
 
-        const Icon = style.Icon;
+        const kickerLabel =
+          alert.type === 'fault'
+            ? 'Fault · Action Required'
+            : alert.type === 'low'
+            ? 'Low Battery · Action Needed'
+            : 'Offline · Last Known Readings';
+
+        const kickerColor =
+          alert.type === 'fault'
+            ? 'text-[#B91C1C]'
+            : alert.type === 'low'
+            ? 'text-[#B45309]'
+            : 'text-[#334155]';
 
         return (
           <div
             key={alert.id}
             role={alert.type === 'fault' ? 'alert' : 'status'}
-            className={`rounded-2xl border p-4 space-y-2 ${style.container}`}
+            className="border-y border-r border-[#E6EAF0] bg-[#FAFBFD] pl-4 pr-4 py-3.5 space-y-1.5"
+            style={{ borderLeft: `3px solid ${accentHex}` }}
           >
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Icon className={`w-4 h-4 shrink-0 ${style.iconWrap}`} />
-                <span className={`text-[13.5px] font-semibold ${style.title}`}>
-                  {alert.title}
-                </span>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <span
-                className={`px-2 py-0.5 rounded text-[10.5px] font-medium shrink-0 ${style.badge}`}
+                className={`font-mono text-[10.5px] font-medium uppercase tracking-[0.07em] ${kickerColor}`}
               >
-                {alert.actionRequired ? 'Action needed' : 'Notice'}
+                {kickerLabel}
+              </span>
+              <span className="text-[11px] text-[#64748B] tabular-nums">
+                Last updated {formatDateTimeIST(alert.timestampIso)}
               </span>
             </div>
 
-            <div className={`text-[13px] leading-relaxed space-y-1 ${style.body}`}>
-              <p className="font-medium">{alert.whatHappened}</p>
-              <p className="text-[12.5px] opacity-90">{alert.whatItMeans}</p>
-              <p className="text-[12px] pt-0.5 font-medium">{alert.actionGuidance}</p>
-            </div>
-
-            <div className="text-[11px] text-[#64748B] tabular-nums pt-0.5">
-              Last updated {formatDateTimeIST(alert.timestampIso)}
-            </div>
+            <p className="text-[13.5px] font-medium text-[#0B1220] leading-snug">
+              {alert.whatHappened}
+            </p>
+            <p className="text-[12.5px] text-[#475569] leading-relaxed">
+              {alert.whatItMeans} {alert.actionGuidance}
+            </p>
           </div>
         );
       })}
