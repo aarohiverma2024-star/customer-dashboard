@@ -1,12 +1,5 @@
 import { FormEvent, useState } from 'react';
-import {
-  AlertCircle,
-  ArrowRight,
-  CheckCircle2,
-  KeyRound,
-  Mail,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { BrandMark } from './BrandMark';
 
@@ -44,7 +37,7 @@ export function AuthScreen() {
 
     setStep('otp');
     setInfo(
-      `We sent a one-time verification code and login link to ${email.trim().toLowerCase()}.`
+      `Verification code and sign-in link sent to ${email.trim().toLowerCase()}.`
     );
   };
 
@@ -62,200 +55,223 @@ export function AuthScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] flex flex-col justify-between px-4 py-6 sm:px-6">
-      <header className="w-full max-w-md mx-auto flex items-center justify-between pt-safe">
-        <div className="flex items-center gap-2.5">
-          <BrandMark className="w-8 h-8" />
-          <div>
-            <div className="text-[14px] font-semibold text-[#111827] leading-tight">
+    <div className="min-h-screen bg-white text-[#111827] flex flex-col justify-between">
+      {/* Minimal Architectural Header */}
+      <header className="border-b border-[#E6EAF0] pt-safe">
+        <div className="max-w-5xl mx-auto px-5 sm:px-8 h-[52px] flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <BrandMark className="w-[17px] h-[17px]" />
+            <span className="text-[12.5px] font-semibold tracking-[0.04em] uppercase text-[#0B1220]">
               NMC Fleet
-            </div>
-            <div className="text-[11px] text-[#64748B]">Customer Companion</div>
+            </span>
           </div>
+          <span className="font-mono text-[10.5px] tracking-[0.06em] uppercase text-[#64748B]">
+            60V · 16S Companion
+          </span>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#64748B]">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#3B82F6]" />
-          Email Verified
-        </span>
       </header>
 
-      <main className="w-full max-w-md mx-auto my-auto py-8">
-        <div className="nmc-surface rounded-2xl p-6 sm:p-7 space-y-6">
-          <div className="space-y-2">
-            <h1 className="text-[22px] font-semibold text-[#111827] leading-snug">
-              {step === 'email'
-                ? 'Monitor your assigned battery pack'
-                : 'Verify your email address'}
-            </h1>
-            <p className="text-[13.5px] text-[#64748B] leading-relaxed">
-              {step === 'email'
-                ? 'Sign in with the email address linked to your NMC 60V battery by your fleet administrator. No password is required.'
-                : 'Enter the 6-digit verification code from your inbox, or open the magic sign-in link sent to your email.'}
-            </p>
-          </div>
-
-          {sessionExpiredMessage && (
-            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[12.5px] text-amber-900 flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-              <span>{sessionExpiredMessage}</span>
-            </div>
-          )}
-
-          {!isConfigured && (
-            <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
-              <div className="text-[12px] font-semibold text-[#111827]">
-                Backend configuration required for live OTP sign-in
-              </div>
-              <p className="text-[12px] text-[#64748B] leading-relaxed">
-                Set <code className="font-mono text-[#0B1220]">VITE_SUPABASE_URL</code> and{' '}
-                <code className="font-mono text-[#0B1220]">VITE_SUPABASE_ANON_KEY</code> in{' '}
-                <code className="font-mono text-[#0B1220]">.env</code> to enable live email
-                verification and database RLS.
+      {/* Main Open Editorial Layout */}
+      <main className="flex-1 flex items-center">
+        <div className="w-full max-w-5xl mx-auto px-5 sm:px-8 py-10 sm:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            {/* Left Editorial Context (Desktop) / Compact Intro (Mobile) */}
+            <div className="lg:col-span-6 space-y-5 max-w-md">
+              <div className="nmc-kicker">Customer Telemetry Portal</div>
+              <h1 className="text-[28px] sm:text-[34px] font-medium text-[#0B1220] leading-[1.15] tracking-[-0.032em]">
+                {step === 'email'
+                  ? 'Your assigned battery pack, in clear view.'
+                  : 'Confirm your verification code.'}
+              </h1>
+              <p className="text-[14px] text-[#64748B] leading-[1.65]">
+                {step === 'email'
+                  ? 'Sign in with the email address linked to your NMC 60V pack by your fleet administrator. Access is passwordless and verified per session.'
+                  : `Enter the 6-digit code sent to ${email
+                      .trim()
+                      .toLowerCase()}, or open the sign-in link in your inbox.`}
               </p>
+
+              <div className="hidden lg:grid grid-cols-2 gap-6 pt-6 border-t border-[#E6EAF0]">
+                <div>
+                  <div className="font-mono text-[11px] text-[#0B1220] font-medium">
+                    Daly BMS + GNSS
+                  </div>
+                  <p className="text-[12px] text-[#64748B] mt-1 leading-relaxed">
+                    State of charge, terminal voltage, pack current, and 1-minute wake
+                    location fixes.
+                  </p>
+                </div>
+                <div>
+                  <div className="font-mono text-[11px] text-[#0B1220] font-medium">
+                    Isolated Access
+                  </div>
+                  <p className="text-[12px] text-[#64748B] mt-1 leading-relaxed">
+                    Row-level authorization restricts every query strictly to your
+                    assigned pack.
+                  </p>
+                </div>
+              </div>
             </div>
-          )}
 
-          {step === 'email' ? (
-            <form onSubmit={handleSendCode} className="space-y-4">
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="customer-email"
-                  className="block text-[12.5px] font-medium text-[#111827]"
-                >
-                  Registered email address
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    id="customer-email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@company.in"
-                    className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-[#DCE3EC] bg-white text-[14px] text-[#111827] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/15 transition"
-                  />
-                </div>
-              </div>
-
-              {error && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-[12.5px] text-red-800 flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                  <span>{error}</span>
+            {/* Right Precision Form */}
+            <div className="lg:col-span-5 lg:col-start-8 w-full max-w-sm space-y-7">
+              {sessionExpiredMessage && (
+                <div className="border-l-2 border-[#F59E0B] pl-3.5 py-0.5 text-[12.5px] text-[#92400E]">
+                  {sessionExpiredMessage}
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={submitting || !isConfigured}
-                className="w-full h-11 rounded-xl bg-[#0B1220] hover:bg-[#172236] disabled:bg-slate-200 disabled:text-slate-500 text-white text-[13.5px] font-medium flex items-center justify-center gap-2 transition cursor-pointer disabled:cursor-not-allowed"
-              >
-                <span>
-                  {submitting ? 'Sending verification code…' : 'Send verification code'}
-                </span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleVerifyOtp} className="space-y-4">
-              {info && (
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[12.5px] text-emerald-900 flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>{info}</span>
-                </div>
+              {step === 'email' ? (
+                <form onSubmit={handleSendCode} className="space-y-5">
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="customer-email"
+                      className="block nmc-kicker text-[#475569]"
+                    >
+                      Registered Email
+                    </label>
+                    <input
+                      id="customer-email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@company.in"
+                      className="w-full h-11 px-3.5 rounded-md border border-[#CBD5E1] bg-white text-[14px] text-[#0B1220] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0B1220] transition-colors"
+                    />
+                  </div>
+
+                  {error && (
+                    <div className="border-l-2 border-[#EF4444] pl-3.5 py-0.5 text-[12.5px] text-[#B91C1C]">
+                      {error}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={submitting || !isConfigured}
+                    className="w-full h-11 px-4 rounded-md bg-[#0B1220] hover:bg-[#182338] disabled:bg-[#F1F5F9] disabled:text-[#94A3B8] text-white text-[13.5px] font-medium flex items-center justify-between transition-colors cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    <span>
+                      {submitting
+                        ? 'Dispatching verification code…'
+                        : 'Send verification code'}
+                    </span>
+                    <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleVerifyOtp} className="space-y-5">
+                  {info && (
+                    <div className="border-l-2 border-[#10B981] pl-3.5 py-0.5 text-[12.5px] text-[#065F46]">
+                      {info}
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor="customer-otp"
+                        className="block nmc-kicker text-[#475569]"
+                      >
+                        6-Digit Verification Code
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setStep('email');
+                          setOtp('');
+                          setError(null);
+                          setInfo(null);
+                        }}
+                        className="text-[11.5px] text-[#64748B] hover:text-[#0B1220] underline underline-offset-2 cursor-pointer"
+                      >
+                        Change email
+                      </button>
+                    </div>
+                    <input
+                      id="customer-otp"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      required
+                      maxLength={8}
+                      value={otp}
+                      onChange={(e) => setOtp(e.target.value)}
+                      placeholder="000000"
+                      className="w-full h-11 px-3.5 rounded-md border border-[#CBD5E1] bg-white font-mono text-[17px] tracking-[0.28em] text-[#0B1220] placeholder:text-[#CBD5E1] focus:outline-none focus:border-[#0B1220] transition-colors"
+                    />
+                  </div>
+
+                  {error && (
+                    <div className="border-l-2 border-[#EF4444] pl-3.5 py-0.5 text-[12.5px] text-[#B91C1C]">
+                      {error}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full h-11 px-4 rounded-md bg-[#0B1220] hover:bg-[#182338] disabled:opacity-50 text-white text-[13.5px] font-medium flex items-center justify-between transition-colors cursor-pointer"
+                  >
+                    <span>{submitting ? 'Verifying…' : 'Verify and open pack'}</span>
+                    <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+                  </button>
+
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={handleSendCode}
+                      className="text-[12px] text-[#64748B] hover:text-[#0B1220] underline underline-offset-4 cursor-pointer"
+                    >
+                      Resend verification code
+                    </button>
+                  </div>
+                </form>
               )}
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="customer-otp"
-                  className="block text-[12.5px] font-medium text-[#111827]"
-                >
-                  6-digit verification code
-                </label>
-                <div className="relative">
-                  <KeyRound className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    id="customer-otp"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    required
-                    maxLength={8}
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value)}
-                    placeholder="123456"
-                    className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-[#DCE3EC] bg-white font-mono text-[15px] tracking-[0.2em] text-[#111827] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/15 transition"
-                  />
-                </div>
-              </div>
+              {!isConfigured && (
+                <div className="pt-6 border-t border-[#E6EAF0] space-y-3.5">
+                  <div className="space-y-1">
+                    <div className="nmc-kicker">Environment Notice</div>
+                    <p className="text-[12px] text-[#64748B] leading-relaxed">
+                      Live email OTP requires{' '}
+                      <code className="font-mono text-[11px] text-[#0B1220]">
+                        VITE_SUPABASE_URL
+                      </code>{' '}
+                      and{' '}
+                      <code className="font-mono text-[11px] text-[#0B1220]">
+                        VITE_SUPABASE_ANON_KEY
+                      </code>{' '}
+                      in <code className="font-mono text-[11px] text-[#0B1220]">.env</code>.
+                    </p>
+                  </div>
 
-              {error && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-[12.5px] text-red-800 flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                  <span>{error}</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      enterDemoSession(email.trim() || 'aarav.mehta@voltmove.in')
+                    }
+                    className="w-full h-10 px-3.5 rounded-md border border-[#0B1220] bg-white hover:bg-[#F8FAFC] text-[#0B1220] text-[13px] font-medium flex items-center justify-between transition-colors cursor-pointer"
+                  >
+                    <span>Open Illustrative Demo Data</span>
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  </button>
                 </div>
               )}
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full h-11 rounded-xl bg-[#0B1220] hover:bg-[#172236] disabled:opacity-50 text-white text-[13.5px] font-medium flex items-center justify-center gap-2 transition cursor-pointer"
-              >
-                <span>{submitting ? 'Verifying…' : 'Verify and continue'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-
-              <div className="flex items-center justify-between text-[12px] pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStep('email');
-                    setOtp('');
-                    setError(null);
-                    setInfo(null);
-                  }}
-                  className="text-[#64748B] hover:text-[#111827] font-medium cursor-pointer"
-                >
-                  Change email
-                </button>
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={handleSendCode}
-                  className="text-[#3B82F6] hover:text-[#2563EB] font-medium cursor-pointer"
-                >
-                  Resend code
-                </button>
-              </div>
-            </form>
-          )}
-
-          {!isConfigured && (
-            <div className="pt-4 border-t border-[#E4E9F0] space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
-                  Illustrative Demo Mode
-                </span>
-                <span className="text-[11px] text-[#64748B]">Sample data only</span>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  enterDemoSession(email.trim() || 'aarav.mehta@voltmove.in')
-                }
-                className="w-full h-11 rounded-xl border border-[#0B1220] bg-white hover:bg-[#F8FAFC] text-[#0B1220] text-[13.5px] font-medium flex items-center justify-center gap-2 transition cursor-pointer"
-              >
-                <span>Preview with Illustrative Demo Data</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
             </div>
-          )}
+          </div>
         </div>
       </main>
 
-      <footer className="w-full max-w-md mx-auto text-center text-[11.5px] text-[#64748B] pb-safe">
-        Access is strictly restricted to batteries assigned to your verified email.
+      {/* Architectural Footer */}
+      <footer className="border-t border-[#E6EAF0] pb-safe">
+        <div className="max-w-5xl mx-auto px-5 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11.5px] text-[#94A3B8]">
+          <span>NMC Fleet Customer Companion</span>
+          <span>Server-enforced battery assignment per verified email</span>
+        </div>
       </footer>
     </div>
   );
