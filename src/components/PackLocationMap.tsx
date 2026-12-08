@@ -219,8 +219,8 @@ export function PackLocationMap({
             className={`${
               variant === 'stage' && !isExpanded
                 ? 'text-[20px] sm:text-[22px]'
-                : 'text-[15px]'
-            } font-medium text-[#0B1220] leading-snug truncate`}
+                : 'text-[15px] truncate'
+            } font-medium text-[#0B1220] leading-snug`}
           >
             {hasCoordinates
               ? location.locationName ??
@@ -373,7 +373,7 @@ export function PackLocationMap({
 
       {/* Telemetry Footer / Full Stage GNSS Ledger */}
       {variant === 'stage' && !isExpanded ? (
-        <div className="border-y border-[#E6EAF0] divide-y sm:divide-y-0 sm:grid sm:grid-cols-4 sm:divide-x divide-[#E6EAF0] text-[12.5px] tabular-nums">
+        <div className="-mt-3.5 border-b border-[#E6EAF0] divide-y sm:divide-y-0 sm:grid sm:grid-cols-4 sm:divide-x divide-[#E6EAF0] text-[12.5px] tabular-nums">
           <div className="py-3 sm:pr-4 flex sm:block items-center justify-between">
             <div className="nmc-kicker">Last GNSS Fix</div>
             <div className="font-medium text-[#0B1220] sm:mt-1">

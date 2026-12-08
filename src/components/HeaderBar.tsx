@@ -98,11 +98,17 @@ export function HeaderBar({
         <div className="flex items-center gap-3.5 shrink-0">
           {battery && effectiveStatus && (
             <div className="flex items-center gap-3">
-              <span className="font-mono text-[11.5px] text-[#64748B] hidden sm:inline">
+              <span
+                className={`font-mono text-[11.5px] text-[#64748B] ${
+                  activeTab === 'home' ? 'inline' : 'hidden sm:inline'
+                }`}
+              >
                 {battery.id}
               </span>
               <span className="hidden sm:inline text-[#E2E8F0]">/</span>
-              <StatusIndicator status={effectiveStatus} size="sm" />
+              <div className={activeTab === 'home' ? 'hidden sm:block' : 'block'}>
+                <StatusIndicator status={effectiveStatus} size="sm" />
+              </div>
             </div>
           )}
 

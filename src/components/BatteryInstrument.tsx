@@ -177,18 +177,8 @@ export function BatteryInstrument({
       <div className="border-y border-[#E6EAF0]">
         <div className="grid grid-cols-2 divide-x divide-[#E6EAF0]">
           {/* Terminal Voltage */}
-          <div className="py-4 pr-4 sm:pr-8 space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="nmc-kicker">Terminal Voltage</span>
-              <button
-                type="button"
-                onClick={() => setShowVoltageNote((v) => !v)}
-                aria-expanded={showVoltageNote}
-                className="text-[11px] text-[#64748B] hover:text-[#0B1220] underline underline-offset-2 cursor-pointer"
-              >
-                {showVoltageNote ? 'Hide' : 'Note'}
-              </button>
-            </div>
+          <div className="py-4 pr-3.5 sm:pr-8 space-y-1.5">
+            <div className="nmc-kicker">Terminal Voltage</div>
             <div className="flex items-baseline gap-1 tabular-nums">
               <span
                 className={`text-[28px] sm:text-[32px] font-medium tracking-[-0.03em] leading-none ${
@@ -205,13 +195,21 @@ export function BatteryInstrument({
                 V
               </span>
             </div>
-            <div className="text-[11.5px] text-[#64748B]">
-              {isOffline ? 'Last known reading' : 'Daly BMS · under load'}
+            <div className="text-[11.5px] text-[#64748B] flex items-center gap-1.5 flex-wrap">
+              <span>{isOffline ? 'Last known reading' : 'Daly BMS · under load'}</span>
+              <button
+                type="button"
+                onClick={() => setShowVoltageNote((v) => !v)}
+                aria-expanded={showVoltageNote}
+                className="text-[11px] text-[#0B1220] underline underline-offset-2 cursor-pointer"
+              >
+                {showVoltageNote ? 'Hide' : 'Why?'}
+              </button>
             </div>
           </div>
 
           {/* Pack Current */}
-          <div className="py-4 pl-4 sm:pl-8 space-y-1.5">
+          <div className="py-4 pl-3.5 sm:pl-8 space-y-1.5">
             <div className="nmc-kicker">Current</div>
             <div className="flex items-baseline gap-1 tabular-nums">
               <span
