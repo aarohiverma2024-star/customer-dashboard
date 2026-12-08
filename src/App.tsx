@@ -22,7 +22,7 @@ import { AccountView } from './components/AccountView';
 import { AlertSection } from './components/AlertSection';
 import { AuthScreen } from './components/AuthScreen';
 import { BatteryInstrument } from './components/BatteryInstrument';
-import { DesktopTabBar, MobileBottomNav } from './components/BottomNav';
+import { MobileBottomNav } from './components/BottomNav';
 import { EmptyAssignedState } from './components/EmptyAssignedState';
 import { HeaderBar } from './components/HeaderBar';
 import { LoadingSkeleton } from './components/LoadingSkeleton';
@@ -150,9 +150,9 @@ function CustomerPortal() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center p-4">
-        <div className="text-[13px] font-medium text-[#64748B]">
-          Verifying session…
+      <div className="min-h-screen bg-white flex items-center justify-center p-4">
+        <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#64748B]">
+          Verifying session
         </div>
       </div>
     );
@@ -163,8 +163,10 @@ function CustomerPortal() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       <HeaderBar
+        activeTab={activeTab}
+        hasAlert={alerts.length > 0}
         battery={battery}
         effectiveStatus={effectiveStatus}
         isDemoMode={isDemoMode}
@@ -173,13 +175,7 @@ function CustomerPortal() {
         onNavigate={setActiveTab}
       />
 
-      <DesktopTabBar
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        hasAlert={alerts.length > 0}
-      />
-
-      <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-24 md:pb-10">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-6 pb-24 md:pb-14">
         {fetchError && (
           <div className="mb-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-[12.5px] text-red-800 flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />

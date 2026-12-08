@@ -1,10 +1,11 @@
-import { RefreshCw, User } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { BatteryStatus, CustomerBattery, CustomerTab } from '../types/customer';
-import { formatTimeIST } from '../utils/formatters';
 import { BrandMark } from './BrandMark';
 import { StatusIndicator } from './StatusIndicator';
 
 interface HeaderBarProps {
+  activeTab: CustomerTab;
+  hasAlert: boolean;
   battery: CustomerBattery | null;
   effectiveStatus: BatteryStatus | null;
   isDemoMode: boolean;
@@ -13,7 +14,16 @@ interface HeaderBarProps {
   onNavigate: (tab: CustomerTab) => void;
 }
 
+const DESKTOP_LINKS: Array<{ id: CustomerTab; label: string }> = [
+  { id: 'home', label: 'Overview' },
+  { id: 'location', label: 'Location' },
+  { id: 'trips', label: 'Trips' },
+  { id: 'account', label: 'Account' },
+];
+
 export function HeaderBar({
+  activeTab,
+  hasAlert,
   battery,
   effectiveStatus,
   isDemoMode,
@@ -22,57 +32,76 @@ export function HeaderBar({
   onNavigate,
 }: HeaderBarProps) {
   return (
-    <header className="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-[#E4E9F0] pt-safe">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <BrandMark className="w-7 h-7" />
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-[13.5px] font-semibold text-[#111827] tracking-tight truncate">
-                NMC Fleet
-              </span>
-              {isDemoMode && (
-                <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-[10px] font-medium text-amber-800 whitespace-nowrap">
-                  Illustrative Demo Data
-                </span>
-              )}
-            </div>
-            {battery ? (
-              <div className="text-[11px] text-[#64748B] truncate tabular-nums flex items-center gap-1.5">
-                {effectiveStatus && (
-                  <span
-                    className={`sm:hidden inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
-                      effectiveStatus === 'charging'
-                        ? 'bg-[#10B981]'
-                        : effectiveStatus === 'discharging'
-                        ? 'bg-[#3B82F6]'
-                        : effectiveStatus === 'low'
-                        ? 'bg-[#F59E0B]'
-                        : effectiveStatus === 'fault'
-                        ? 'bg-[#EF4444]'
-                        : effectiveStatus === 'offline'
-                        ? 'bg-[#334155]'
-                        : 'bg-[#64748B]'
-                    }`}
-                  />
-                )}
-                <span className="font-mono font-medium text-[#111827]">{battery.id}</span>
-                <span>·</span>
-                <span className="truncate">{battery.nickname}</span>
-                <span className="hidden sm:inline">·</span>
-                <span className="hidden sm:inline shrink-0">
-                  Updated {formatTimeIST(battery.lastUpdatedIso)}
-                </span>
-              </div>
-            ) : (
-              <div className="text-[11px] text-[#64748B]">Customer Companion</div>
-            )}
+    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E6EAF0] pt-safe">
+      {isDemoMode && (
+        <div className="bg-[#0B1220] text-slate-300 border-b border-white/10">
+          <div className="max-w-5xl mx-auto px-4 sm:px-8 h-6 flex items-center justify-between text-[10px] tracking-[0.06em]">
+            <span className="font-mono uppercase text-white/90">
+              Illustrative Demo Data
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate('account')}
+              className="text-slate-300 hover:text-white underline underline-offset-2 cursor-pointer"
+            >
+              Switch sample state
+            </button>
           </div>
         </div>
+      )}
 
-        <div className="flex items-center gap-1.5 shrink-0">
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 h-[52px] flex items-center justify-between gap-4">
+        {/* Brand Wordmark */}
+        <button
+          type="button"
+          onClick={() => onNavigate('home')}
+          className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer"
+        >
+          <BrandMark className="w-[17px] h-[17px]" />
+          <span className="text-[12.5px] font-semibold tracking-[0.04em] uppercase text-[#0B1220]">
+            NMC Fleet
+          </span>
+        </button>
+
+        {/* Inline Desktop Navigation */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex items-center gap-7 h-full"
+        >
+          {DESKTOP_LINKS.map((item) => {
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onNavigate(item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`relative h-full inline-flex items-center gap-1.5 text-[13px] transition-colors cursor-pointer ${
+                  active
+                    ? 'font-medium text-[#0B1220]'
+                    : 'font-normal text-[#64748B] hover:text-[#0B1220]'
+                }`}
+              >
+                <span>{item.label}</span>
+                {item.id === 'home' && hasAlert && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444]" />
+                )}
+                {active && (
+                  <span className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#0B1220]" />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Right Pack Telemetry Anchor */}
+        <div className="flex items-center gap-3.5 shrink-0">
           {battery && effectiveStatus && (
-            <div className="hidden sm:block">
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[11.5px] text-[#64748B] hidden sm:inline">
+                {battery.id}
+              </span>
+              <span className="hidden sm:inline text-[#E2E8F0]">/</span>
               <StatusIndicator status={effectiveStatus} size="sm" />
             </div>
           )}
@@ -81,19 +110,11 @@ export function HeaderBar({
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            aria-label="Refresh battery data"
-            className="w-9 h-9 rounded-lg border border-transparent hover:border-[#E4E9F0] hover:bg-[#F5F7FA] text-[#475569] hover:text-[#111827] flex items-center justify-center transition cursor-pointer disabled:opacity-50"
+            aria-label="Refresh battery telemetry"
+            title="Refresh telemetry"
+            className="w-8 h-8 -mr-1.5 rounded-md text-[#64748B] hover:text-[#0B1220] hover:bg-[#F8FAFC] flex items-center justify-center transition cursor-pointer disabled:opacity-40"
           >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('account')}
-            aria-label="Open customer account"
-            className="w-9 h-9 rounded-lg border border-[#E4E9F0] bg-[#FAFBFD] hover:bg-[#F1F5F9] text-[#111827] flex items-center justify-center transition cursor-pointer"
-          >
-            <User className="w-4 h-4" />
+            <RefreshCw className={`w-[14px] h-[14px] ${refreshing ? 'animate-spin' : ''}`} strokeWidth={1.75} />
           </button>
         </div>
       </div>

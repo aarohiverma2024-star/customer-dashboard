@@ -8,12 +8,12 @@
   --color-navy: #0B1220;
   --color-brand: #3B82F6;
   --color-brand-hover: #2563EB;
-  --color-canvas: #F5F7FA;
-  --color-surface: #FFFFFF;
+  --color-canvas: #FFFFFF;
+  --color-subtle: #F8FAFC;
   --color-ink: #111827;
   --color-ink-secondary: #64748B;
   --color-ink-muted: #94A3B8;
-  --color-hairline: #E2E8F0;
+  --color-hairline: #E6EAF0;
 
   --color-status-charging: #10B981;
   --color-status-discharging: #3B82F6;
@@ -29,8 +29,8 @@
   #root {
     min-height: 100%;
     font-family: var(--font-sans);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    background-color: #F5F7FA;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+    background-color: #FFFFFF;
     color: #111827;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -40,12 +40,22 @@
   h1,
   h2,
   h3 {
-    letter-spacing: -0.022em;
+    letter-spacing: -0.025em;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Disciplined technical micro-labels */
+.nmc-kicker {
+  font-size: 10.5px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: #64748B;
 }
 
 /* Safe-area utilities for notched iOS/Android viewports */
@@ -57,40 +67,39 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Restrained architectural surface — hairline precision instead of generic shadows */
+/* Legacy compatibility alias during component migration */
 .nmc-surface {
   background-color: #FFFFFF;
-  border: 1px solid #E4E9F0;
+  border-top: 1px solid #E6EAF0;
+  border-bottom: 1px solid #E6EAF0;
 }
 
-/* Subtle page transition */
+/* Restrained view entrance */
 @keyframes nmcViewEnter {
   from {
     opacity: 0;
-    transform: translateY(4px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
 .animate-view-enter {
-  animation: nmcViewEnter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: nmcViewEnter 160ms ease-out both;
 }
 
-/* Restrained live GPS pulse (never rendered when offline) */
+/* Restrained live GPS beacon (never rendered when offline) */
 @keyframes nmcLiveBeacon {
   0% {
-    transform: scale(0.85);
-    opacity: 0.65;
+    transform: scale(0.9);
+    opacity: 0.55;
   }
   75% {
-    transform: scale(2.2);
+    transform: scale(2.3);
     opacity: 0;
   }
   100% {
-    transform: scale(2.2);
+    transform: scale(2.3);
     opacity: 0;
   }
 }
@@ -106,41 +115,47 @@
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  animation: nmcLiveBeacon 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  animation: nmcLiveBeacon 2.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
 }
 
 .nmc-map-beacon-dot {
   position: relative;
   border-radius: 9999px;
-  border: 2.5px solid #FFFFFF;
-  box-shadow: 0 2px 8px rgba(11, 18, 32, 0.32);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 6px rgba(11, 18, 32, 0.36);
 }
 
-/* Leaflet overrides to match NMC Fleet precision cartography */
+/* Restrained automotive silver-slate cartography for Leaflet */
 .leaflet-container {
   font-family: var(--font-sans) !important;
-  background: #EAEFF5 !important;
+  background: #EDF1F5 !important;
   z-index: 1;
 }
 
 .leaflet-tile-pane {
-  filter: saturate(0.68) contrast(0.95) brightness(1.03);
+  filter: grayscale(0.92) contrast(0.94) brightness(1.04);
 }
 
 .leaflet-control-attribution {
-  font-size: 9.5px !important;
-  background: rgba(255, 255, 255, 0.85) !important;
-  color: #64748B !important;
+  font-size: 9px !important;
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.82) !important;
+  color: #94A3B8 !important;
   padding: 1px 6px !important;
+  border-top-left-radius: 4px;
+}
+
+.leaflet-control-attribution svg {
+  display: none !important;
 }
 
 .leaflet-popup-content-wrapper {
-  border-radius: 10px !important;
-  border: 1px solid #E4E9F0 !important;
-  box-shadow: 0 10px 28px rgba(11, 18, 32, 0.12) !important;
+  border-radius: 6px !important;
+  border: 1px solid #E6EAF0 !important;
+  box-shadow: 0 8px 24px rgba(11, 18, 32, 0.08) !important;
   padding: 2px !important;
 }
 
 .leaflet-popup-tip {
-  border: 1px solid #E4E9F0 !important;
+  border: 1px solid #E6EAF0 !important;
 }

@@ -8,18 +8,26 @@ interface StatusIndicatorProps {
 
 export function StatusIndicator({ status, size = 'md' }: StatusIndicatorProps) {
   const meta = STATUS_APPEARANCE[status];
+  const isOffline = status === 'offline';
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border font-medium whitespace-nowrap ${meta.surfaceBg} ${meta.border} ${meta.text} ${
-        size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'
-      }`}
+      className={`inline-flex items-center gap-2 font-medium whitespace-nowrap ${
+        size === 'sm' ? 'text-[11.5px]' : 'text-[12.5px]'
+      } ${isOffline ? 'text-[#475569]' : 'text-[#0B1220]'}`}
     >
-      <span
-        className={`rounded-full shrink-0 ${meta.dot} ${
-          size === 'sm' ? 'w-1.5 h-1.5' : 'w-2 h-2'
-        }`}
-      />
+      <span className="relative flex items-center justify-center w-2 h-2 shrink-0">
+        {(status === 'charging' || status === 'discharging') && (
+          <span
+            className="absolute inset-0 rounded-full opacity-30"
+            style={{ backgroundColor: meta.hex, transform: 'scale(1.8)' }}
+          />
+        )}
+        <span
+          className="relative w-[7px] h-[7px] rounded-full"
+          style={{ backgroundColor: meta.hex }}
+        />
+      </span>
       <span>{meta.label}</span>
     </span>
   );
