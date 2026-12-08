@@ -213,8 +213,15 @@ function CustomerPortal() {
             refreshing={refreshing}
             onSignOut={signOut}
           />
+        ) : activeTab === 'location' ? (
+          <PackLocationMap
+            battery={battery}
+            effectiveStatus={effectiveStatus}
+            referenceNowMs={nowMs}
+            variant="stage"
+          />
         ) : (
-          <div className="space-y-9 animate-view-enter">
+          <div className="space-y-8 animate-view-enter">
             {activeTab === 'home' && (
               <>
                 <AlertSection alerts={alerts} />
@@ -226,7 +233,7 @@ function CustomerPortal() {
                   referenceNowMs={nowMs}
                 />
 
-                <div className="pt-4 border-t border-[#E6EAF0] grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
                   <div className="lg:col-span-7">
                     <PackLocationMap
                       battery={battery}
@@ -237,7 +244,7 @@ function CustomerPortal() {
                     />
                   </div>
 
-                  <div className="lg:col-span-5 pt-6 border-t border-[#E6EAF0] lg:pt-0 lg:border-t-0 lg:border-l lg:pl-10">
+                  <div className="lg:col-span-5">
                     <TripBreakdown
                       battery={battery}
                       compact
@@ -246,15 +253,6 @@ function CustomerPortal() {
                   </div>
                 </div>
               </>
-            )}
-
-            {activeTab === 'location' && (
-              <PackLocationMap
-                battery={battery}
-                effectiveStatus={effectiveStatus}
-                referenceNowMs={nowMs}
-                variant="stage"
-              />
             )}
 
             {activeTab === 'trips' && (
