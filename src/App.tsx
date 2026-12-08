@@ -168,12 +168,20 @@ function CustomerPortal() {
         battery={battery}
         effectiveStatus={effectiveStatus}
         isDemoMode={isDemoMode}
+        demoScenario={demoScenario}
+        onSelectDemoScenario={(id) => setDemoScenario(id)}
         refreshing={refreshing}
         onRefresh={() => loadBatteryData(true)}
         onNavigate={setActiveTab}
       />
 
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-6 pb-24 md:pb-14">
+      <main
+        className={
+          activeTab === 'location' && battery && effectiveStatus && !dataLoading
+            ? 'flex-1 w-full flex flex-col pb-[56px] md:pb-0'
+            : 'flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-6 pb-24 md:pb-14'
+        }
+      >
         {fetchError && (
           <div
             role="alert"

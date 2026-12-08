@@ -13,14 +13,14 @@ export function StatusIndicator({ status, size = 'md' }: StatusIndicatorProps) {
   return (
     <span
       className={`inline-flex items-center gap-2 font-medium whitespace-nowrap ${
-        size === 'sm' ? 'text-[11.5px]' : 'text-[12.5px]'
-      } ${isOffline ? 'text-[#475569]' : 'text-[#0B1220]'}`}
+        size === 'sm' ? 'text-[12px]' : 'text-[13px]'
+      } ${isOffline ? 'text-[#475569]' : 'text-[#111827]'}`}
     >
       <span className="relative flex items-center justify-center w-2 h-2 shrink-0">
         {(status === 'charging' || status === 'discharging') && (
           <span
-            className="absolute inset-0 rounded-full opacity-30"
-            style={{ backgroundColor: meta.hex, transform: 'scale(1.8)' }}
+            className="absolute inset-0 rounded-full opacity-25"
+            style={{ backgroundColor: meta.hex, transform: 'scale(1.9)' }}
           />
         )}
         <span
