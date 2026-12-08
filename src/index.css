@@ -67,13 +67,6 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Legacy compatibility alias during component migration */
-.nmc-surface {
-  background-color: #FFFFFF;
-  border-top: 1px solid #E6EAF0;
-  border-bottom: 1px solid #E6EAF0;
-}
-
 /* Restrained view entrance */
 @keyframes nmcViewEnter {
   from {

@@ -1,4 +1,4 @@
-import { Battery, LogOut, RefreshCw, ShieldAlert } from 'lucide-react';
+import { LogOut, RefreshCw } from 'lucide-react';
 
 interface EmptyAssignedStateProps {
   email: string;
@@ -14,50 +14,50 @@ export function EmptyAssignedState({
   onSignOut,
 }: EmptyAssignedStateProps) {
   return (
-    <div className="nmc-surface rounded-2xl p-6 sm:p-8 text-center max-w-lg mx-auto my-6 space-y-5">
-      <div className="w-12 h-12 rounded-2xl bg-[#F1F5F9] border border-[#E2E8F0] mx-auto flex items-center justify-center text-[#475569]">
-        <Battery className="w-6 h-6" />
-      </div>
-
+    <section
+      aria-label="No battery assigned"
+      className="py-8 sm:py-14 max-w-lg space-y-6 animate-view-enter"
+    >
       <div className="space-y-2">
-        <h2 className="text-[18px] font-semibold text-[#111827]">
-          No battery assigned to this account
-        </h2>
-        <p className="text-[13.5px] text-[#64748B] leading-relaxed">
-          Signed in as <strong className="font-medium text-[#111827]">{email}</strong>.
-          There is currently no NMC Fleet battery pack linked to this email address.
+        <div className="nmc-kicker">Pack Assignment Status</div>
+        <h1 className="text-[24px] sm:text-[28px] font-medium text-[#0B1220] tracking-[-0.03em] leading-snug">
+          No battery pack is assigned to this account.
+        </h1>
+        <p className="text-[13.5px] text-[#64748B] leading-relaxed pt-1">
+          Authenticated as <span className="text-[#0B1220] font-medium">{email}</span>.
+          There is currently no NMC Fleet 60V pack linked to this email address.
         </p>
       </div>
 
-      <div className="p-3.5 rounded-xl bg-[#FAFBFD] border border-[#E4E9F0] text-left flex items-start gap-2.5 text-[12px] text-[#475569]">
-        <ShieldAlert className="w-4 h-4 text-[#3B82F6] shrink-0 mt-0.5" />
-        <p className="leading-relaxed">
-          For data privacy and security, customers only see the pack assigned to their
-          verified email by a fleet administrator. If your battery was recently assigned or
-          reassigned, tap refresh or contact your administrator.
-        </p>
+      <div className="py-4 border-y border-[#E6EAF0] text-[12.5px] text-[#475569] leading-relaxed">
+        Customer accounts only view the pack assigned to their verified email by a fleet
+        administrator. Unassigned packs and packs reassigned to another operator are
+        immediately restricted on the server.
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           onClick={onRefresh}
           disabled={refreshing}
-          className="flex-1 h-10 rounded-xl bg-[#0B1220] hover:bg-[#172236] text-white text-[13px] font-medium flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
+          className="h-10 px-4 rounded-[4px] bg-[#0B1220] hover:bg-[#182338] text-white text-[13px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
         >
-          <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-          <span>{refreshing ? 'Checking…' : 'Check assignment'}</span>
+          <RefreshCw
+            className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}
+            strokeWidth={1.75}
+          />
+          <span>{refreshing ? 'Checking assignment…' : 'Check assignment'}</span>
         </button>
 
         <button
           type="button"
           onClick={onSignOut}
-          className="flex-1 h-10 rounded-xl border border-[#DCE3EC] bg-white hover:bg-[#F8FAFC] text-[#111827] text-[13px] font-medium flex items-center justify-center gap-2 transition cursor-pointer"
+          className="h-10 px-4 rounded-[4px] border border-[#CBD5E1] bg-white hover:border-[#0B1220] text-[#0B1220] text-[13px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
         >
-          <LogOut className="w-4 h-4" />
+          <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} />
           <span>Sign out</span>
         </button>
       </div>
-    </div>
+    </section>
   );
 }

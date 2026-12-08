@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle } from 'lucide-react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import {
   DEFAULT_LOW_BATTERY_THRESHOLD_PCT,
@@ -176,9 +175,12 @@ function CustomerPortal() {
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-6 pb-24 md:pb-14">
         {fetchError && (
-          <div className="mb-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-[12.5px] text-red-800 flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-            <span>Unable to load battery telemetry: {fetchError}</span>
+          <div
+            role="alert"
+            className="mb-6 border-y border-r border-[#E6EAF0] bg-[#FAFBFD] pl-4 pr-4 py-3 text-[12.5px] text-[#B91C1C]"
+            style={{ borderLeft: '3px solid #EF4444' }}
+          >
+            Unable to load battery telemetry: {fetchError}
           </div>
         )}
 
