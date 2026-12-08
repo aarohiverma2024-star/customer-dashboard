@@ -34,16 +34,15 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
   return (
     <section
       aria-label="Last charge session"
-      className="pt-8 border-t border-[#E6EAF0] space-y-5"
+      className="pt-6 border-t border-[#ECEFF4] space-y-4"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <div className="nmc-kicker">Charge Session Telemetry</div>
-          <h2 className="text-[18px] font-medium text-[#0B1220]">
+        <div>
+          <h2 className="text-[17px] font-medium text-[#0B1220]">
             Last charge session
           </h2>
           {showTime && battery.lastChargeSession && (
-            <p className="text-[12.5px] text-[#64748B] tabular-nums">
+            <p className="text-[12.5px] text-[#64748B] mt-0.5 tabular-nums">
               Completed {formatDateTimeIST(battery.lastChargeSession.endTimeIso)} ·{' '}
               {battery.lastChargeSession.durationMins} min (+
               {battery.lastChargeSession.energyAddedKwh.toFixed(2)} kWh)
@@ -66,13 +65,13 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
       </div>
 
       {showGraph && battery.chargeHistory && (
-        <div className="h-[230px] w-full border-y border-[#E6EAF0] py-4">
+        <div className="h-[230px] w-full rounded-xl bg-[#F5F7FA] p-4">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={battery.chargeHistory}
               margin={{ top: 6, right: 4, left: -16, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="2 4" stroke="#E6EAF0" vertical={false} />
+              <CartesianGrid strokeDasharray="2 4" stroke="#E2E8F0" vertical={false} />
               <XAxis
                 dataKey="time"
                 tick={{ fontSize: 10.5, fill: '#64748B' }}
@@ -100,7 +99,7 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
                 contentStyle={{
                   backgroundColor: '#0B1220',
                   border: 'none',
-                  borderRadius: '4px',
+                  borderRadius: '8px',
                   padding: '8px 10px',
                   fontSize: '11.5px',
                   color: '#F8FAFC',
@@ -137,10 +136,7 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
       )}
 
       <div className="text-[11.5px] text-[#64748B] tabular-nums">
-        Last updated{' '}
-        <span className="text-[#0B1220] font-medium">
-          {formatDateTimeIST(battery.lastUpdatedIso)}
-        </span>
+        Last updated {formatDateTimeIST(battery.lastUpdatedIso)}
       </div>
     </section>
   );
