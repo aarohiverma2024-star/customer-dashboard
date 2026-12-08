@@ -26,35 +26,24 @@ export function AccountView({
 
   return (
     <div className="max-w-2xl space-y-7 animate-view-enter">
-      {/* Native Profile Header */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div
-            aria-hidden="true"
-            className="w-11 h-11 rounded-full bg-[#0B1220] text-white flex items-center justify-center text-[15px] font-medium shrink-0"
-          >
-            {initial}
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-[17px] sm:text-[19px] font-medium text-[#0B1220] truncate">
-              {email}
-            </h1>
-            <div className="text-[12.5px] text-[#64748B]">
-              {isDemoMode
-                ? 'Illustrative Demo Session · Sample data'
-                : 'Verified Email OTP Session'}
-            </div>
+      {/* Native Profile Header — full unobstructed email readability */}
+      <div className="flex items-center gap-3.5">
+        <div
+          aria-hidden="true"
+          className="w-11 h-11 rounded-full bg-[#0B1220] text-white flex items-center justify-center text-[15px] font-medium shrink-0"
+        >
+          {initial}
+        </div>
+        <div className="min-w-0">
+          <h1 className="text-[16.5px] sm:text-[18.5px] font-medium text-[#0B1220] break-all leading-snug">
+            {email}
+          </h1>
+          <div className="text-[12.5px] text-[#64748B] mt-0.5">
+            {isDemoMode
+              ? 'Illustrative Demo Session · Sample data'
+              : 'Verified Email OTP Session'}
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="h-9 px-3.5 rounded-lg border border-[#DCE2EC] bg-white hover:bg-[#F5F7FA] active:scale-95 text-[12.5px] font-medium text-[#0B1220] inline-flex items-center gap-1.5 shrink-0 transition-all cursor-pointer"
-        >
-          <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} />
-          <span>Sign out</span>
-        </button>
       </div>
 
       {/* Assigned Battery Hardware Specification */}
@@ -190,6 +179,18 @@ export function AccountView({
           )}
         </section>
       )}
+
+      {/* Dedicated Sign-Out Action Row */}
+      <div className="pt-1">
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="w-full sm:w-auto h-11 px-5 rounded-xl border border-[#DCE2EC] bg-white hover:bg-[#F5F7FA] active:scale-[0.99] text-[13.5px] font-medium text-[#0B1220] inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+        >
+          <LogOut className="w-4 h-4" strokeWidth={1.75} />
+          <span>Sign out</span>
+        </button>
+      </div>
     </div>
   );
 }

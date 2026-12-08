@@ -348,7 +348,7 @@ export function PackLocationMap({
             </div>
 
             {/* Apple HIG Multi-Detent Bottom Sheet (Mobile) / Floating Dock (Desktop) */}
-            <div className="absolute inset-x-3 bottom-3 md:inset-x-auto md:left-6 md:bottom-6 md:w-[368px] z-20 rounded-2xl bg-white/97 backdrop-blur-md border border-[#E2E8F0] shadow-[0_12px_36px_rgba(11,18,32,0.12)] overflow-hidden">
+            <div className="absolute inset-x-3 bottom-5 md:inset-x-auto md:left-6 md:bottom-6 md:w-[368px] z-20 rounded-2xl bg-white/97 backdrop-blur-md border border-[#E2E8F0] shadow-[0_12px_36px_rgba(11,18,32,0.12)] overflow-hidden">
               <button
                 type="button"
                 onClick={() => setSheetExpanded((v) => !v)}
