@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { ChevronDown, ChevronUp, Info, Route } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { FEATURE_FLAGS } from '../config/features';
 import { CustomerBattery } from '../types/customer';
 import { formatDateTimeIST, formatKm } from '../utils/formatters';
@@ -15,142 +14,272 @@ export function TripBreakdown({
   compact = false,
   onOpenFullTrips,
 }: TripBreakdownProps) {
-  const [showMethod, setShowMethod] = useState(false);
   const { trip } = battery;
 
   const gnssPct = Math.max(0, Math.min(100, trip.gnssSharePct));
   const estPct = Math.max(0, Math.min(100, trip.estimatedSharePct));
 
-  return (
-    <section aria-label="Last trip distance" className="nmc-surface rounded-2xl overflow-hidden">
-      <div className="px-5 pt-4 pb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Route className="w-4 h-4 text-[#3B82F6]" />
-          <h3 className="text-[14px] font-semibold text-[#111827]">Last trip</h3>
-        </div>
-        {compact && onOpenFullTrips && (
-          <button
-            type="button"
-            onClick={onOpenFullTrips}
-            className="text-[12px] font-medium text-[#3B82F6] hover:text-[#2563EB] cursor-pointer"
-          >
-            Trip breakdown
-          </button>
-        )}
-      </div>
+  if (compact) {
+    return (
+      <section aria-label="Last trip summary" className="space-y-4">
+        <div className="flex items-end justify-between gap-3">
+          <div className="space-y-1">
+            <div className="nmc-kicker">Last trip</div>
+            <div className="text-[15px] font-medium text-[#0B1220]">
+              Distance &amp; source split
+            </div>
+          </div>
 
-      <div className="px-5 pb-4 space-y-4">
-        {/* Hero Trip Distance + Estimated Share */}
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <div className="text-[11.5px] font-medium text-[#64748B]">
-              Last trip distance
-            </div>
-            <div className="text-[30px] font-semibold tracking-tight text-[#111827] leading-tight mt-0.5 tabular-nums">
-              {formatKm(trip.lastTripDistanceKm)}
-            </div>
+          {onOpenFullTrips && (
+            <button
+              type="button"
+              onClick={onOpenFullTrips}
+              className="inline-flex items-center gap-1 text-[12px] font-medium text-[#0B1220] hover:text-[#3B82F6] transition-colors cursor-pointer"
+            >
+              <span>Trip breakdown</span>
+              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+            </button>
+          )}
+        </div>
+
+        {/* Hero Distance & Estimated Share */}
+        <div className="pt-1 flex items-baseline justify-between gap-4 tabular-nums">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[36px] font-medium tracking-[-0.036em] leading-none text-[#0B1220]">
+              {trip.lastTripDistanceKm.toLocaleString('en-IN', {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1,
+              })}
+            </span>
+            <span className="text-[14px] text-[#64748B]">km</span>
           </div>
 
           <div className="text-right">
-            <div className="text-[11.5px] font-medium text-[#64748B]">
-              Estimated share
-            </div>
-            <div className="text-[18px] font-semibold text-[#B45309] leading-tight mt-0.5 tabular-nums">
+            <span className="nmc-kicker block">Estimated share</span>
+            <span className="text-[17px] font-medium text-[#B45309]">
               {estPct.toFixed(0)}%
+            </span>
+          </div>
+        </div>
+
+        {/* Precision Segmented Attribution Bar */}
+        <div className="space-y-3">
+          <div className="h-[6px] w-full bg-[#EEF2F6] rounded-[1.5px] overflow-hidden flex gap-[2px]">
+            {gnssPct > 0 && (
+              <div
+                className="h-full bg-[#3B82F6]"
+                style={{ width: `${gnssPct}%` }}
+                title={`GPS-derived: ${gnssPct.toFixed(1)}%`}
+              />
+            )}
+            {estPct > 0 && (
+              <div
+                className="h-full bg-[#F59E0B]"
+                style={{ width: `${estPct}%` }}
+                title={`Energy-estimated: ${estPct.toFixed(1)}%`}
+              />
+            )}
+          </div>
+
+          <div className="border-y border-[#E6EAF0] divide-y divide-[#E6EAF0] text-[12.5px] tabular-nums">
+            <div className="py-2.5 flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-2 text-[#475569]">
+                <span className="w-[6px] h-[6px] rounded-full bg-[#3B82F6] shrink-0" />
+                <span>GPS-derived</span>
+              </span>
+              <span className="text-[#0B1220] font-medium">
+                {gnssPct.toFixed(0)}%
+                <span className="text-[#CBD5E1] mx-1.5">/</span>
+                <span className="text-[#64748B] font-normal">
+                  {formatKm(trip.gnssDistanceKm)}
+                </span>
+              </span>
+            </div>
+
+            <div className="py-2.5 flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-2 text-[#475569]">
+                <span className="w-[6px] h-[6px] rounded-full bg-[#F59E0B] shrink-0" />
+                <span>Energy-estimated</span>
+              </span>
+              <span className="text-[#0B1220] font-medium">
+                {estPct.toFixed(0)}%
+                <span className="text-[#CBD5E1] mx-1.5">/</span>
+                <span className="text-[#64748B] font-normal">
+                  {formatKm(trip.estimatedDistanceKm)}
+                </span>
+              </span>
             </div>
           </div>
         </div>
 
-        {/* GPS vs Energy-Estimated Split Bar */}
-        <div className="space-y-2">
-          <div className="h-2 w-full rounded-full bg-[#EEF2F6] overflow-hidden flex">
+        <div className="text-[11.5px] text-[#64748B] tabular-nums">
+          Last updated{' '}
+          <span className="text-[#0B1220] font-medium">
+            {formatDateTimeIST(battery.lastUpdatedIso)}
+          </span>
+        </div>
+      </section>
+    );
+  }
+
+  // Full Editorial Trip & Distance View
+  return (
+    <section aria-label="Trip and odometer details" className="space-y-8">
+      {/* Header & Hero Distance Figure */}
+      <div className="space-y-5">
+        <div className="space-y-1">
+          <div className="nmc-kicker">Trip &amp; Distance Telemetry</div>
+          <h1 className="text-[22px] sm:text-[24px] font-medium text-[#0B1220] tracking-[-0.025em]">
+            Last recorded trip
+          </h1>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1 tabular-nums">
+          <div className="flex items-baseline gap-2">
+            <span className="text-[54px] sm:text-[68px] font-medium leading-[0.9] tracking-[-0.045em] text-[#0B1220]">
+              {trip.lastTripDistanceKm.toLocaleString('en-IN', {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1,
+              })}
+            </span>
+            <span className="text-[20px] text-[#64748B]">km</span>
+          </div>
+
+          <div className="sm:text-right space-y-0.5">
+            <div className="nmc-kicker">Estimated share of last trip</div>
+            <div className="text-[24px] font-medium tracking-[-0.025em] text-[#B45309]">
+              {estPct.toFixed(1)}%
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Attribution Scale & Source Ledger */}
+      <div className="space-y-4">
+        <div className="h-[8px] w-full bg-[#EEF2F6] rounded-[1.5px] overflow-hidden flex gap-[2px]">
+          {gnssPct > 0 && (
             <div
               className="h-full bg-[#3B82F6]"
               style={{ width: `${gnssPct}%` }}
-              title={`GPS-derived: ${gnssPct.toFixed(1)}%`}
             />
+          )}
+          {estPct > 0 && (
             <div
               className="h-full bg-[#F59E0B]"
               style={{ width: `${estPct}%` }}
-              title={`Energy-estimated: ${estPct.toFixed(1)}%`}
             />
+          )}
+        </div>
+
+        <div className="border-y border-[#E6EAF0] grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E6EAF0] tabular-nums">
+          <div className="py-4 sm:pr-8 space-y-1.5">
+            <div className="flex items-center gap-2">
+              <span className="w-[7px] h-[7px] rounded-full bg-[#3B82F6]" />
+              <span className="nmc-kicker text-[#0B1220]">GPS-Derived Distance</span>
+            </div>
+            <div className="flex items-baseline justify-between gap-3 pt-0.5">
+              <span className="text-[26px] font-medium tracking-[-0.03em] text-[#0B1220]">
+                {gnssPct.toFixed(1)}%
+              </span>
+              <span className="text-[15px] text-[#475569]">
+                {formatKm(trip.gnssDistanceKm)}
+              </span>
+            </div>
+            <p className="text-[12px] text-[#64748B]">
+              1 Hz GNSS speed integration &amp; fix-to-fix fallback
+            </p>
           </div>
 
-          <div className="space-y-1.5 text-[12.5px] tabular-nums">
-            <div className="flex items-center justify-between py-1.5 border-b border-[#F1F5F9]">
-              <span className="inline-flex items-center gap-2 text-[#64748B]">
-                <span className="w-2 h-2 rounded-full bg-[#3B82F6] shrink-0" />
-                GPS-derived
-              </span>
-              <span className="font-medium text-[#111827]">
-                {gnssPct.toFixed(0)}% · {formatKm(trip.gnssDistanceKm)}
+          <div className="py-4 sm:pl-8 space-y-1.5">
+            <div className="flex items-center gap-2">
+              <span className="w-[7px] h-[7px] rounded-full bg-[#F59E0B]" />
+              <span className="nmc-kicker text-[#0B1220]">
+                Energy-Estimated Distance
               </span>
             </div>
-
-            <div className="flex items-center justify-between py-1.5 border-b border-[#F1F5F9]">
-              <span className="inline-flex items-center gap-2 text-[#64748B]">
-                <span className="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0" />
-                Energy-estimated
+            <div className="flex items-baseline justify-between gap-3 pt-0.5">
+              <span className="text-[26px] font-medium tracking-[-0.03em] text-[#B45309]">
+                {estPct.toFixed(1)}%
               </span>
-              <span className="font-medium text-[#111827]">
-                {estPct.toFixed(0)}% · {formatKm(trip.estimatedDistanceKm)}
+              <span className="text-[15px] text-[#475569]">
+                {formatKm(trip.estimatedDistanceKm)}
               </span>
             </div>
+            <p className="text-[12px] text-[#64748B]">
+              Energy consumed divided by calibrated vehicle factor k
+              {trip.calibrationKWhPerKm != null
+                ? ` (${trip.calibrationKWhPerKm.toFixed(1)} Wh/km)`
+                : ''}
+            </p>
           </div>
         </div>
 
-        {/* Lifetime Odometer — ONLY displayed when explicitly enabled by client confirmation */}
+        {/* Lifetime Odometer — strictly gated behind client confirmation flag */}
         {FEATURE_FLAGS.showLifetimeOdometer && trip.lifetimeOdometerKm != null && (
-          <div className="pt-2 border-t border-[#E4E9F0] flex items-center justify-between text-[12.5px] tabular-nums">
+          <div className="py-3.5 border-b border-[#E6EAF0] flex items-center justify-between text-[13.5px] tabular-nums">
             <span className="text-[#64748B]">Lifetime odometer</span>
-            <span className="font-semibold text-[#111827]">
+            <span className="font-medium text-[#0B1220]">
               {formatKm(trip.lifetimeOdometerKm)}
             </span>
           </div>
         )}
-
-        {/* Expandable Odometer Calculation Transparency (full view) */}
-        {!compact && (
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={() => setShowMethod((v) => !v)}
-              aria-expanded={showMethod}
-              className="w-full flex items-center justify-between py-2 text-[12px] font-medium text-[#475569] hover:text-[#111827] cursor-pointer"
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <Info className="w-3.5 h-3.5 text-[#3B82F6]" />
-                How trip distance is calculated
-              </span>
-              {showMethod ? (
-                <ChevronUp className="w-4 h-4" />
-              ) : (
-                <ChevronDown className="w-4 h-4" />
-              )}
-            </button>
-
-            {showMethod && (
-              <div className="mt-1 p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E4E9F0] text-[12px] text-[#475569] space-y-2 leading-relaxed">
-                <p>
-                  Distance is measured primarily from 1 Hz GNSS speed with a stationary
-                  threshold so parked time never adds distance. If speed is temporarily
-                  unavailable, fix-to-fix GNSS distance is used.
-                </p>
-                <p>
-                  During GNSS dropouts (tunnels or covered parking), distance is estimated
-                  from battery energy used divided by your vehicle&apos;s efficiency factor{' '}
-                  <span className="font-mono text-[#111827]">k</span> (Wh/km), which is
-                  recalibrated weekly using valid GNSS trips. GNSS and estimated distances
-                  are stored separately.
-                </p>
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
-      <div className="px-5 py-2.5 border-t border-[#E4E9F0] bg-[#FAFBFD] text-[11px] text-[#64748B] tabular-nums">
-        Last updated {formatDateTimeIST(battery.lastUpdatedIso)}
+      {/* Editorial Distance Methodology Specification */}
+      <div className="space-y-4 pt-2">
+        <div className="nmc-kicker">Measurement Architecture</div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-5 border-t border-[#E6EAF0] pt-5">
+          <div className="space-y-1">
+            <div className="font-mono text-[11px] text-[#0B1220] font-medium">
+              01 · 1 Hz GNSS Integration
+            </div>
+            <p className="text-[12.5px] text-[#64748B] leading-relaxed">
+              On-device GNSS speed is sampled at 1 Hz with a stationary threshold so
+              parked intervals accumulate zero distance.
+            </p>
+          </div>
+
+          <div className="space-y-1">
+            <div className="font-mono text-[11px] text-[#0B1220] font-medium">
+              02 · Fix-to-Fix Fallback
+            </div>
+            <p className="text-[12.5px] text-[#64748B] leading-relaxed">
+              When instantaneous GNSS speed is unavailable, distance falls back to
+              validated point-to-point satellite fixes.
+            </p>
+          </div>
+
+          <div className="space-y-1">
+            <div className="font-mono text-[11px] text-[#0B1220] font-medium">
+              03 · Energy Estimation (Wh / k)
+            </div>
+            <p className="text-[12.5px] text-[#64748B] leading-relaxed">
+              If GNSS signal is lost, distance is estimated from pack Wh consumed
+              divided by the vehicle&apos;s efficiency constant k.
+            </p>
+          </div>
+
+          <div className="space-y-1">
+            <div className="font-mono text-[11px] text-[#0B1220] font-medium">
+              04 · Weekly Calibration &amp; Split Storage
+            </div>
+            <p className="text-[12.5px] text-[#64748B] leading-relaxed">
+              Factor k (Wh/km) is recalibrated weekly from trips with valid GNSS, and
+              each trip stores GNSS and estimated distance separately.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="pt-2 border-t border-[#E6EAF0] flex items-center justify-between text-[11.5px] text-[#64748B] tabular-nums">
+        <span>
+          Last updated{' '}
+          <span className="text-[#0B1220] font-medium">
+            {formatDateTimeIST(battery.lastUpdatedIso)}
+          </span>
+        </span>
+        <span className="font-mono text-[10.5px] text-[#94A3B8]">IST · 24H</span>
       </div>
     </section>
   );
