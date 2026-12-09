@@ -118,7 +118,10 @@ export function BatteryInstrument({
           aria-label={`State of charge ${Math.round(clampedSoc)} percent`}
         >
           <div className="relative">
-            <div className="grid grid-cols-20 gap-[3px] sm:gap-1 h-[18px]">
+            <div
+              className="grid gap-[3px] sm:gap-1 h-[18px]"
+              style={{ gridTemplateColumns: 'repeat(20, minmax(0, 1fr))' }}
+            >
               {Array.from({ length: METER_SEGMENTS }).map((_, idx) => {
                 const segStart = idx * 5;
                 const segFillRatio = Math.max(
