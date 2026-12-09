@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { BatteryStatus, CustomerBattery } from '../types/customer';
 import {
   explainCurrentDirection,
@@ -15,154 +15,7 @@ interface BatteryInstrumentProps {
   referenceNowMs: number;
 }
 
-function PackHardwareTwin({
-  soc,
-  lowThresholdPct,
-  fillHex,
-  isOffline,
-}: {
-  soc: number;
-  lowThresholdPct: number;
-  fillHex: string;
-  isOffline: boolean;
-}) {
-  const clipId = useId();
-  // Chamber geometry inside SVG (x=14..84, y=16..144 => height 128)
-  const chamberTop = 16;
-  const chamberHeight = 128;
-  const clamped = Math.max(0, Math.min(100, soc));
-  const fillHeight = (clamped / 100) * chamberHeight;
-  const fillY = chamberTop + (chamberHeight - fillHeight);
-
-  const lowClamp = Math.max(5, Math.min(95, lowThresholdPct));
-  const lowY = chamberTop + chamberHeight * (1 - lowClamp / 100);
-
-  return (
-    <svg
-      viewBox="0 0 122 156"
-      fill="none"
-      className="w-[104px] sm:w-[126px] h-auto shrink-0 select-none"
-      role="img"
-      aria-label={`16S battery pack module at ${Math.round(clamped)} percent charge`}
-    >
-      <defs>
-        <clipPath id={clipId}>
-          <rect x="14" y="16" width="70" height="128" rx="6" />
-        </clipPath>
-      </defs>
-
-      {/* Top Terminal Lugs (+ and -) */}
-      <rect
-        x="26"
-        y="6"
-        width="14"
-        height="7"
-        rx="1.5"
-        fill={isOffline ? '#94A3B8' : '#0B1220'}
-      />
-      <rect x="58" y="6" width="14" height="7" rx="1.5" fill="#CBD5E1" />
-
-      {/* Outer Anodized Module Enclosure */}
-      <rect
-        x="10"
-        y="12"
-        width="78"
-        height="136"
-        rx="9"
-        fill="#F5F7FA"
-        stroke="#D5DCE6"
-        strokeWidth="1.25"
-      />
-
-      {/* Recessed Cell Chamber */}
-      <g clipPath={`url(#${clipId})`}>
-        <rect x="14" y="16" width="70" height="128" fill="#EAEFF5" />
-
-        {/* Dynamic SOC Fill Level */}
-        <rect
-          x="14"
-          y={fillY}
-          width="70"
-          height={fillHeight}
-          fill={isOffline ? '#94A3B8' : fillHex}
-          fillOpacity={isOffline ? 0.65 : 0.9}
-          style={{
-            transition: isOffline ? 'none' : 'y 500ms ease-out, height 500ms ease-out',
-          }}
-        />
-
-        {/* Center Bus Divider (2P / Dual Bank visual cue) */}
-        <line
-          x1="49"
-          y1="16"
-          x2="49"
-          y2="144"
-          stroke="rgba(255,255,255,0.38)"
-          strokeWidth="1"
-        />
-
-        {/* 16S Series Cell Laminations */}
-        {Array.from({ length: 15 }).map((_, i) => {
-          const y = chamberTop + ((i + 1) * chamberHeight) / 16;
-          const overFill = y >= fillY;
-          return (
-            <line
-              key={i}
-              x1="14"
-              y1={y}
-              x2="84"
-              y2={y}
-              stroke={
-                overFill ? 'rgba(255,255,255,0.34)' : 'rgba(15,23,42,0.06)'
-              }
-              strokeWidth="0.9"
-            />
-          );
-        })}
-      </g>
-
-      {/* Low-Charge Datum Line Across Module Flank */}
-      <line
-        x1="84"
-        y1={lowY}
-        x2="94"
-        y2={lowY}
-        stroke="#94A3B8"
-        strokeWidth="1"
-        strokeDasharray="2 1.5"
-      />
-
-      {/* Scale Callouts on Right Flank */}
-      <text
-        x="96"
-        y="21"
-        fill="#94A3B8"
-        fontSize="8"
-        fontFamily="var(--font-mono)"
-      >
-        100
-      </text>
-      <text
-        x="96"
-        y="83"
-        fill="#94A3B8"
-        fontSize="8"
-        fontFamily="var(--font-mono)"
-      >
-        50
-      </text>
-      <text
-        x="96"
-        y={lowY + 2.5}
-        fill="#64748B"
-        fontSize="8"
-        fontFamily="var(--font-mono)"
-      >
-        {lowClamp}%
-      </text>
-    </svg>
-  );
-}
+const METER_SEGMENTS = 20; // Exact 5% per calibrated step
 
 export function BatteryInstrument({
   battery,
@@ -175,6 +28,7 @@ export function BatteryInstrument({
   const isOffline = effectiveStatus === 'offline';
   const meta = STATUS_APPEARANCE[effectiveStatus];
   const clampedSoc = Math.max(0, Math.min(100, battery.soc));
+  const clampedLow = Math.max(5, Math.min(95, lowThresholdPct));
 
   const absCurrent = Math.abs(battery.currentAmps);
   const currentSign =
@@ -187,18 +41,23 @@ export function BatteryInstrument({
     ? 'text-[#059669]'
     : battery.currentAmps < -0.2
     ? 'text-[#2563EB]'
-    : 'text-[#0B1220]';
+    : 'text-[#101B2D]';
+
+  const fillHex = isOffline ? '#94A3B8' : meta.hex;
 
   return (
-    <section aria-label="Battery pack condition" className="space-y-6">
-      {/* Top Pack Identity & Status Row */}
-      <div className="flex items-start justify-between gap-3">
+    <section
+      aria-label="Battery state of charge and telemetry"
+      className="bg-white border border-[#E6EAF0] rounded-[12px] overflow-hidden"
+    >
+      {/* Pack Identity & Connection Health */}
+      <div className="px-5 pt-5 pb-3 sm:px-7 sm:pt-6 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-[21px] sm:text-[24px] font-medium text-[#0B1220] tracking-[-0.028em] leading-tight truncate">
+          <h1 className="font-display text-[20px] sm:text-[23px] font-semibold text-[#101B2D] tracking-[-0.025em] leading-tight truncate">
             {battery.nickname}
           </h1>
-          <div className="mt-1 flex items-center gap-2 font-mono text-[11.5px] text-[#64748B]">
-            <span className="text-[#334155]">{battery.id}</span>
+          <div className="mt-1 flex items-center gap-2 font-mono text-[11.5px] text-[#536278]">
+            <span className="font-medium text-[#101B2D]">{battery.id}</span>
             <span className="text-[#CBD5E1]">·</span>
             <span>60V 16S</span>
             <span className="text-[#CBD5E1]">·</span>
@@ -206,132 +65,191 @@ export function BatteryInstrument({
           </div>
         </div>
 
-        <div className="text-right shrink-0 pt-0.5">
+        <div className="text-right shrink-0 space-y-1">
           <StatusIndicator status={effectiveStatus} />
-          {isOffline && (
-            <div className="text-[11px] text-[#94A3B8] mt-0.5 tabular-nums">
-              Seen {formatRelativeAge(battery.lastSeenIso, referenceNowMs)}
-            </div>
-          )}
+          <div className="font-mono text-[10.5px] text-[#536278] tabular-nums">
+            {isOffline
+              ? `Offline · ${formatRelativeAge(battery.lastSeenIso, referenceNowMs)}`
+              : `Connected · ${formatRelativeAge(battery.lastUpdatedIso, referenceNowMs)}`}
+          </div>
         </div>
       </div>
 
-      {/* Asymmetric Physical-Digital SOC Stage */}
-      <div className="flex items-center justify-between gap-4 sm:gap-10 py-1">
-        <div className="space-y-3 min-w-0">
+      {/* Primary SOC Figure & 20-Segment Calibrated Meter */}
+      <div className="px-5 pb-5 sm:px-7 sm:pb-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-1">
           <div className="flex items-start gap-1">
             <span
-              className={`text-[74px] sm:text-[92px] font-light leading-[0.86] tracking-[-0.055em] tabular-nums transition-colors duration-300 ${
-                isOffline ? 'text-[#94A3B8]' : 'text-[#0B1220]'
+              className={`font-display text-[64px] sm:text-[78px] font-semibold leading-[0.88] tracking-[-0.045em] tabular-nums transition-colors duration-200 ${
+                isOffline ? 'text-[#94A3B8]' : 'text-[#101B2D]'
               }`}
             >
               {Math.round(clampedSoc)}
             </span>
             <span
-              className={`text-[22px] sm:text-[26px] font-light leading-none pt-1.5 tabular-nums ${
-                isOffline ? 'text-[#94A3B8]' : 'text-[#64748B]'
+              className={`font-display text-[22px] sm:text-[26px] font-medium leading-none pt-1.5 tabular-nums ${
+                isOffline ? 'text-[#94A3B8]' : 'text-[#536278]'
               }`}
             >
               %
             </span>
           </div>
 
-          <div className="space-y-1 max-w-[260px] sm:max-w-sm">
+          <div className="sm:text-right max-w-xs space-y-1 pb-0.5">
             <p
-              className={`text-[14px] sm:text-[15px] leading-snug ${
-                isOffline ? 'text-[#64748B]' : 'text-[#111827]'
+              className={`text-[13.5px] font-medium leading-snug ${
+                isOffline ? 'text-[#536278]' : 'text-[#101B2D]'
               }`}
             >
-              {meta.plainSummary}
+              {isOffline
+                ? `${meta.plainSummary} — showing last known values`
+                : meta.plainSummary}
             </p>
-            <p className="text-[11.5px] text-[#94A3B8] leading-relaxed">
-              Coulomb-counted via Daly BMS, recalibrated at rest
+            <p className="text-[11.5px] text-[#8492A6] leading-relaxed">
+              Coulomb-counted from Daly BMS current, recalibrated at rest
             </p>
-          </div>
-
-          <div className="text-[11.5px] text-[#64748B] tabular-nums pt-0.5">
-            {isOffline ? 'Last seen ' : 'Last updated '}
-            <span className="text-[#334155] font-medium">
-              {formatDateTimeIST(
-                isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
-              )}
-            </span>
           </div>
         </div>
 
-        <PackHardwareTwin
-          soc={clampedSoc}
-          lowThresholdPct={lowThresholdPct}
-          fillHex={meta.hex}
-          isOffline={isOffline}
-        />
+        {/* 20-Step Precision Meter (5% per segment) */}
+        <div
+          className="space-y-2"
+          role="img"
+          aria-label={`State of charge ${Math.round(clampedSoc)} percent`}
+        >
+          <div className="relative">
+            <div className="grid grid-cols-20 gap-[3px] sm:gap-1 h-[18px]">
+              {Array.from({ length: METER_SEGMENTS }).map((_, idx) => {
+                const segStart = idx * 5;
+                const segFillRatio = Math.max(
+                  0,
+                  Math.min(1, (clampedSoc - segStart) / 5)
+                );
+
+                return (
+                  <div
+                    key={idx}
+                    className="relative h-full rounded-[2px] bg-[#E8EDF4] overflow-hidden"
+                  >
+                    {segFillRatio > 0 && (
+                      <div
+                        className="h-full"
+                        style={{
+                          width: `${segFillRatio * 100}%`,
+                          backgroundColor: fillHex,
+                        }}
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Low Battery Threshold Datum Tick */}
+            <span
+              aria-hidden="true"
+              title={`Low battery threshold: ${lowThresholdPct}%`}
+              className="absolute -bottom-1.5 w-[1.5px] h-2 bg-[#64748B]"
+              style={{ left: `${clampedLow}%` }}
+            />
+          </div>
+
+          <div className="relative flex items-center justify-between pt-0.5 font-mono text-[10px] text-[#8492A6] tabular-nums">
+            <span>0%</span>
+            <span
+              className="absolute -translate-x-1/2 text-[#536278]"
+              style={{ left: `${clampedLow}%` }}
+            >
+              {lowThresholdPct}% Low
+            </span>
+            <span>50%</span>
+            <span>100%</span>
+          </div>
+        </div>
       </div>
 
-      {/* Recessed Tonal Electrical Telemetry Well */}
-      <div className="rounded-xl bg-[#F5F7FA] overflow-hidden">
-        <div className="grid grid-cols-2 divide-x divide-[#E5E9F0]">
+      {/* Integrated Electrical Telemetry Strip */}
+      <div className="border-t border-[#E6EAF0] bg-[#FAFBFD]">
+        <div className="grid grid-cols-2 divide-x divide-[#E6EAF0]">
           {/* Terminal Voltage */}
-          <div className="p-4 sm:px-6 sm:py-5 space-y-1.5">
-            <div className="text-[12.5px] text-[#64748B]">Terminal Voltage</div>
+          <div className="px-5 py-4 sm:px-7 sm:py-5 space-y-1.5">
+            <div className="text-[12px] font-medium text-[#536278]">
+              Terminal Voltage
+            </div>
             <div className="flex items-baseline gap-1 tabular-nums">
               <span
-                className={`text-[28px] sm:text-[34px] font-normal tracking-[-0.036em] leading-none ${
-                  isOffline ? 'text-[#94A3B8]' : 'text-[#0B1220]'
+                className={`font-display text-[26px] sm:text-[32px] font-semibold tracking-[-0.03em] leading-none ${
+                  isOffline ? 'text-[#94A3B8]' : 'text-[#101B2D]'
                 }`}
               >
                 {battery.terminalVoltage.toFixed(1)}
               </span>
               <span
-                className={`text-[14px] ${
-                  isOffline ? 'text-[#94A3B8]' : 'text-[#64748B]'
+                className={`font-mono text-[13px] ${
+                  isOffline ? 'text-[#94A3B8]' : 'text-[#536278]'
                 }`}
               >
                 V
               </span>
             </div>
-            <div className="text-[11.5px] text-[#64748B] flex items-center gap-1.5 flex-wrap">
-              <span>{isOffline ? 'Last known reading' : 'Daly BMS under load'}</span>
+            <div className="text-[11.5px] text-[#536278] flex items-center gap-1.5 flex-wrap">
+              <span>{isOffline ? 'Last known voltage' : 'Pack terminal (Daly BMS)'}</span>
               <button
                 type="button"
                 onClick={() => setShowVoltageInfo((v) => !v)}
                 aria-expanded={showVoltageInfo}
-                className="text-[#0B1220] underline underline-offset-2 cursor-pointer"
+                className="font-medium text-[#356AE6] hover:text-[#2857C8] underline underline-offset-2 cursor-pointer"
               >
-                {showVoltageInfo ? 'Hide' : 'Why?'}
+                {showVoltageInfo ? 'Hide' : 'Info'}
               </button>
             </div>
           </div>
 
           {/* Current */}
-          <div className="p-4 sm:px-6 sm:py-5 space-y-1.5">
-            <div className="text-[12.5px] text-[#64748B]">Current</div>
+          <div className="px-5 py-4 sm:px-7 sm:py-5 space-y-1.5">
+            <div className="text-[12px] font-medium text-[#536278]">Current</div>
             <div className="flex items-baseline gap-1 tabular-nums">
               <span
-                className={`text-[28px] sm:text-[34px] font-normal tracking-[-0.036em] leading-none ${currentColor}`}
+                className={`font-display text-[26px] sm:text-[32px] font-semibold tracking-[-0.03em] leading-none ${currentColor}`}
               >
                 {currentSign}
                 {currentNum}
               </span>
               <span
-                className={`text-[14px] ${
-                  isOffline ? 'text-[#94A3B8]' : 'text-[#64748B]'
+                className={`font-mono text-[13px] ${
+                  isOffline ? 'text-[#94A3B8]' : 'text-[#536278]'
                 }`}
               >
                 A
               </span>
             </div>
-            <div className="text-[11.5px] text-[#64748B]">
+            <div className="text-[11.5px] text-[#536278]">
               {explainCurrentDirection(battery.currentAmps, isOffline)}
             </div>
           </div>
         </div>
 
         {showVoltageInfo && (
-          <div className="px-4 sm:px-6 py-3 border-t border-[#E5E9F0] text-[12px] text-[#475569] leading-relaxed">
-            Terminal Voltage is measured live across the pack terminals by the Daly BMS.
-            During charging or driving it differs from resting open-circuit voltage.
+          <div className="px-5 sm:px-7 py-3 border-t border-[#E6EAF0] bg-white text-[12px] text-[#536278] leading-relaxed">
+            Pack terminal voltage is measured live by the Daly BMS. During charging and
+            discharging it differs from resting voltage.
           </div>
         )}
+      </div>
+
+      {/* Timestamp & Freshness Provenance Footer */}
+      <div className="px-5 sm:px-7 py-2.5 border-t border-[#E6EAF0] bg-white flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#536278] tabular-nums">
+        <span>
+          {isOffline ? 'Last seen: ' : 'Last updated: '}
+          <span className="font-medium text-[#101B2D]">
+            {formatDateTimeIST(
+              isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
+            )}
+          </span>
+        </span>
+        <span className={isOffline ? 'text-[#334155] font-medium' : 'text-[#8492A6]'}>
+          {isOffline ? 'Stale (>10 min)' : 'Daly BMS'}
+        </span>
       </div>
     </section>
   );
