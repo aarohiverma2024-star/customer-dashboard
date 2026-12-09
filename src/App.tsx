@@ -212,11 +212,6 @@ function CustomerPortal() {
             email={email}
             battery={battery}
             isDemoMode={isDemoMode}
-            demoScenario={demoScenario}
-            onSelectDemoScenario={(id) => {
-              setDemoScenario(id);
-              setActiveTab('home');
-            }}
             onSignOut={signOut}
           />
         ) : !battery || !effectiveStatus ? (
@@ -234,7 +229,7 @@ function CustomerPortal() {
             variant="stage"
           />
         ) : (
-          <div className="space-y-8 animate-view-enter">
+          <div className="space-y-4 sm:space-y-5 animate-view-enter">
             {activeTab === 'home' && (
               <>
                 <AlertSection alerts={alerts} />
@@ -246,7 +241,7 @@ function CustomerPortal() {
                   referenceNowMs={nowMs}
                 />
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
                   <div className="lg:col-span-7">
                     <PackLocationMap
                       battery={battery}
