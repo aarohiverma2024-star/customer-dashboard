@@ -142,7 +142,7 @@ export function AuthScreen() {
         <div className="pt-5 pb-6 lg:pt-8 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <BrandMark className="w-5 h-5" inverted />
-            <span className="text-[14.5px] font-medium tracking-[-0.015em] text-white">
+            <span className="font-display text-[15px] font-semibold tracking-[-0.02em] text-white">
               NMC Fleet
             </span>
           </div>
@@ -154,18 +154,18 @@ export function AuthScreen() {
         <div className="py-4 lg:py-12 space-y-6">
           <PackCadSchematic />
           <div className="space-y-2 max-w-sm">
-            <h1 className="text-[26px] sm:text-[32px] font-light tracking-[-0.036em] leading-[1.14] text-white">
-              Direct telemetry from your assigned battery pack.
+            <h1 className="font-display text-[25px] sm:text-[31px] font-medium tracking-[-0.03em] leading-[1.16] text-white">
+              Monitor your assigned NMC battery pack.
             </h1>
             <p className="text-[13px] text-slate-400 leading-relaxed hidden sm:block">
               State of charge, terminal voltage, pack current, trip distance split, and
-              1-minute wake GNSS location.
+              last known GNSS location.
             </p>
           </div>
         </div>
 
-        <div className="pb-5 pt-2 lg:pb-8 text-[11px] text-white/35 hidden lg:block">
-          Row-level authorization isolates access per verified customer email.
+        <div className="pb-5 pt-2 lg:pb-8 text-[11.5px] text-white/40 hidden lg:block">
+          Your account only accesses the battery pack assigned to your verified email.
         </div>
       </aside>
 
@@ -173,7 +173,7 @@ export function AuthScreen() {
       <main className="flex-1 lg:col-span-7 flex flex-col justify-between px-6 sm:px-12 lg:px-20 py-8 sm:py-12 pb-safe">
         <div className="w-full max-w-[380px] mx-auto my-auto space-y-7">
           <div className="space-y-2">
-            <h2 className="text-[21px] sm:text-[23px] font-medium text-[#0B1220] tracking-[-0.028em]">
+            <h2 className="font-display text-[21px] sm:text-[23px] font-semibold text-[#101B2D] tracking-[-0.025em]">
               {step === 'email' ? 'Sign in with your email' : 'Enter verification code'}
             </h2>
             <p className="text-[13.5px] text-[#64748B] leading-relaxed">

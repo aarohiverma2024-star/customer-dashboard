@@ -106,7 +106,7 @@ const NAV_ITEMS: Array<{
   label: string;
   renderIcon: (active: boolean) => React.ReactNode;
 }> = [
-  { id: 'home', label: 'Battery', renderIcon: (a) => <PackNavIcon active={a} /> },
+  { id: 'home', label: 'Overview', renderIcon: (a) => <PackNavIcon active={a} /> },
   { id: 'location', label: 'Location', renderIcon: (a) => <LocationNavIcon active={a} /> },
   { id: 'trips', label: 'Trips', renderIcon: (a) => <TripsNavIcon active={a} /> },
   { id: 'account', label: 'Account', renderIcon: (a) => <AccountNavIcon active={a} /> },
@@ -116,9 +116,9 @@ export function MobileBottomNav({ activeTab, onSelectTab, hasAlert }: NavBarProp
   return (
     <nav
       aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/96 backdrop-blur-md border-t border-[#ECEFF4] pb-safe"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/97 backdrop-blur-md border-t border-[#E6EAF0] pb-safe"
     >
-      <div className="grid grid-cols-4 h-[56px] max-w-md mx-auto px-1">
+      <div className="grid grid-cols-4 h-[58px] max-w-md mx-auto px-1">
         {NAV_ITEMS.map(({ id, label, renderIcon }) => {
           const active = activeTab === id;
           return (
@@ -128,9 +128,15 @@ export function MobileBottomNav({ activeTab, onSelectTab, hasAlert }: NavBarProp
               onClick={() => onSelectTab(id)}
               aria-current={active ? 'page' : undefined}
               className={`relative flex flex-col items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer ${
-                active ? 'text-[#0B1220]' : 'text-[#94A3B8] hover:text-[#475569]'
+                active ? 'text-[#101B2D]' : 'text-[#64748B] hover:text-[#101B2D]'
               }`}
             >
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 w-6 h-[2px] rounded-b bg-[#356AE6]"
+                />
+              )}
               <div className="relative">
                 {renderIcon(active)}
                 {id === 'home' && hasAlert && (
@@ -139,7 +145,7 @@ export function MobileBottomNav({ activeTab, onSelectTab, hasAlert }: NavBarProp
               </div>
               <span
                 className={`text-[10.5px] leading-none ${
-                  active ? 'font-medium text-[#0B1220]' : 'font-normal'
+                  active ? 'font-semibold text-[#101B2D]' : 'font-medium'
                 }`}
               >
                 {label}

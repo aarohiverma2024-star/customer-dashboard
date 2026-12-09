@@ -5,7 +5,7 @@ import {
   FEATURE_FLAGS,
   OFFLINE_TIMEOUT_MINS,
 } from './config/features';
-import { DemoScenarioId, getDemoScenarioBattery } from './data/demoScenarios';
+import { DEMO_SCENARIOS, DemoScenarioId, getDemoScenarioBattery } from './data/demoScenarios';
 import { supabase } from './lib/supabase';
 import {
   fetchAssignedCustomerBattery,
@@ -54,12 +54,27 @@ function CustomerPortal() {
   const [offlineTimeoutMins, setOfflineTimeoutMins] = useState(
     OFFLINE_TIMEOUT_MINS
   );
-  const [demoScenario, setDemoScenario] = useState<DemoScenarioId>('charging');
+  const [demoScenario, setDemoScenario] = useState<DemoScenarioId>(() => {
+    const param = new URLSearchParams(window.location.search).get('preview');
+    const match = DEMO_SCENARIOS.find((s) => s.id === param);
+    return match ? match.id : 'charging';
+  });
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const isAuthenticated = Boolean(session || isDemoAuthenticated);
   const isDemoMode = !isConfigured && isDemoAuthenticated;
 
+  // Sync URL ?preview=<scenario> in unconfigured demo mode without exposing dev UI controls
+  useEffect(() => {
+    if (isConfigured) return;
+    const syncFromUrl = () => {
+      const param = new URLSearchParams(window.location.search).get('preview');
+      const match = DEMO_SCENARIOS.find((s) => s.id === param);
+      if (match) setDemoScenario(match.id);
+    };
+    window.addEventListener('popstate', syncFromUrl);
+    return () => window.removeEventListener('popstate', syncFromUrl);
+  }, [isConfigured]);
   // Keep clock fresh so the 10-minute offline threshold evaluates accurately
   useEffect(() => {
     const timer = window.setInterval(() => setNowMs(Date.now()), 30_000);
@@ -161,15 +176,13 @@ function CustomerPortal() {
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-[#F6F8FB] flex flex-col">
       <HeaderBar
         activeTab={activeTab}
         hasAlert={alerts.length > 0}
         battery={battery}
         effectiveStatus={effectiveStatus}
         isDemoMode={isDemoMode}
-        demoScenario={demoScenario}
-        onSelectDemoScenario={(id) => setDemoScenario(id)}
         refreshing={refreshing}
         onRefresh={() => loadBatteryData(true)}
         onNavigate={setActiveTab}
@@ -178,8 +191,8 @@ function CustomerPortal() {
       <main
         className={
           activeTab === 'location' && battery && effectiveStatus && !dataLoading
-            ? 'flex-1 w-full flex flex-col pb-[56px] md:pb-0'
-            : 'flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-6 pb-24 md:pb-14'
+            ? 'flex-1 w-full flex flex-col pb-[58px] md:pb-0'
+            : 'flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-5 pb-24 md:pb-12'
         }
       >
         {fetchError && (
