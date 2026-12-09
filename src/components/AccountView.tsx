@@ -18,90 +18,105 @@ export function AccountView({
   const initial = (email.trim()[0] ?? 'C').toUpperCase();
 
   return (
-    <div className="max-w-2xl space-y-5 animate-view-enter">
-      {/* Customer Identity Panel */}
+    <div className="max-w-2xl mx-auto space-y-4 animate-view-enter">
+      {/* Editorial Title Directly on Cream Canvas */}
+      <div className="px-1 pt-1">
+        <h1 className="font-display text-[32px] sm:text-[38px] font-light text-[#090909] tracking-[-0.028em] leading-[1.08]">
+          Account
+        </h1>
+      </div>
+
+      {/* Primary Profile & Assigned Pack Card (matching Dribbble Screen 1 Person Card) */}
       <section
-        aria-label="Customer account"
-        className="bg-white border border-[#E6EAF0] rounded-[12px] p-5 sm:p-6 flex items-center gap-3.5"
+        aria-label="Customer account and pack details"
+        className="nmc-vessel-light rounded-[28px] p-5 sm:p-6 space-y-5"
       >
-        <div
-          aria-hidden="true"
-          className="w-11 h-11 rounded-full bg-[#0B1220] text-white font-display flex items-center justify-center text-[15px] font-semibold shrink-0"
-        >
-          {initial}
-        </div>
-        <div className="min-w-0">
-          <div className="text-[11.5px] text-[#536278]">Registered email</div>
-          <h1 className="font-display text-[16.5px] sm:text-[18.5px] font-semibold text-[#101B2D] break-all leading-snug">
-            {email}
-          </h1>
-          <div className="text-[12px] text-[#536278] mt-0.5">
-            {isDemoMode
-              ? 'Illustrative Demo Data · Sample session'
-              : 'Email-verified customer session'}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div
+              aria-hidden="true"
+              className="w-12 h-12 rounded-full bg-[#1E1F22] text-[#F6F5EE] font-display flex items-center justify-center text-[17px] font-medium shrink-0"
+            >
+              {initial}
+            </div>
+            <div className="min-w-0">
+              <div className="text-[12px] text-[#7A786E]">Registered email</div>
+              <h2 className="font-display text-[16.5px] sm:text-[18.5px] font-medium text-[#090909] break-all leading-snug">
+                {email}
+              </h2>
+            </div>
           </div>
-        </div>
-      </section>
 
-      {/* Assigned Battery Pack Details */}
-      <section
-        aria-label="Assigned battery pack"
-        className="bg-white border border-[#E6EAF0] rounded-[12px] overflow-hidden"
-      >
-        <div className="px-5 sm:px-6 py-3.5 border-b border-[#EEF2F6]">
-          <h2 className="font-display text-[15px] font-semibold text-[#101B2D]">
-            Assigned battery pack
-          </h2>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCEFD6] text-[#166534] text-[11.5px] font-medium shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+            <span>{isDemoMode ? 'Demo' : 'Verified'}</span>
+          </span>
         </div>
 
+        {/* 3-Column Assigned Hardware Attributes */}
         {battery ? (
-          <div className="divide-y divide-[#EEF2F6] text-[13.5px] tabular-nums">
-            <div className="px-5 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-              <span className="text-[#536278]">Battery ID</span>
-              <span className="font-mono text-[13px] font-medium text-[#101B2D]">
-                {battery.id}
-              </span>
+          <>
+            <div className="grid grid-cols-3 gap-3 pt-1">
+              <div className="min-w-0">
+                <div className="text-[11.5px] text-[#8A887C]">Battery ID</div>
+                <div className="font-mono text-[13.5px] sm:text-[14.5px] font-medium text-[#090909] mt-1 truncate">
+                  {battery.id}
+                </div>
+              </div>
+
+              <div className="min-w-0">
+                <div className="text-[11.5px] text-[#8A887C]">Nickname</div>
+                <div className="text-[13.5px] sm:text-[14.5px] font-medium text-[#090909] mt-1 truncate">
+                  {battery.nickname}
+                </div>
+              </div>
+
+              <div className="min-w-0">
+                <div className="text-[11.5px] text-[#8A887C]">Pack spec</div>
+                <div className="text-[13.5px] sm:text-[14.5px] font-medium text-[#090909] mt-1 tabular-nums truncate">
+                  60V · {battery.capacityAh}Ah
+                </div>
+              </div>
             </div>
-            <div className="px-5 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-              <span className="text-[#536278]">Battery nickname</span>
-              <span className="font-medium text-[#101B2D]">{battery.nickname}</span>
-            </div>
-            <div className="px-5 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-              <span className="text-[#536278]">Pack specification</span>
-              <span className="text-[#101B2D]">
-                60V 16S · {battery.capacityAh}Ah NMC
-              </span>
-            </div>
-            <div className="px-5 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-              <span className="text-[#536278]">Last updated</span>
-              <span className="font-mono text-[12.5px] text-[#101B2D]">
+
+            <div className="pt-3 border-t border-[#E6E3D6] flex flex-wrap items-center justify-between gap-2 text-[12px] tabular-nums">
+              <span className="text-[#8A887C]">Last updated</span>
+              <span className="font-mono font-medium text-[#090909]">
                 {formatDateTimeIST(battery.lastUpdatedIso)}
               </span>
             </div>
-          </div>
+          </>
         ) : (
-          <div className="px-5 sm:px-6 py-4 text-[13.5px] text-[#536278]">
-            No battery pack is currently assigned to {email}.
+          <div className="pt-2 border-t border-[#E6E3D6] text-[13px] text-[#5C6472]">
+            No battery pack is currently assigned to this email address.
           </div>
         )}
-
-        <div className="px-5 sm:px-6 py-3 border-t border-[#EEF2F6] bg-[#FAFBFD] text-[12px] text-[#536278] leading-relaxed">
-          Battery pack assignments are managed by your fleet administrator. Contact your
-          administrator if you need an assignment update.
-        </div>
       </section>
 
-      {/* Sign Out Action */}
-      <div className="pt-1">
+      {/* Access Guidance & Sign-Out Vessel */}
+      <section
+        aria-label="Session management"
+        className="nmc-vessel-dark rounded-[28px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
+        <div className="space-y-1 max-w-md">
+          <div className="font-display text-[17px] font-normal text-[#F6F5EE]">
+            Pack assignment &amp; session
+          </div>
+          <p className="text-[12.5px] text-[#AFAE9E] leading-relaxed">
+            Battery assignments are managed by your fleet administrator. Contact your
+            administrator if you need an assignment change.
+          </p>
+        </div>
+
         <button
           type="button"
           onClick={onSignOut}
-          className="w-full sm:w-auto h-11 px-5 rounded-[10px] border border-[#D5DCE6] bg-white hover:bg-[#FAFBFD] active:scale-[0.99] text-[13.5px] font-medium text-[#101B2D] inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+          className="h-11 px-5 rounded-full bg-[#F6F5EE] hover:bg-white active:scale-95 text-[#090909] text-[13px] font-medium inline-flex items-center justify-center gap-2 shrink-0 transition cursor-pointer"
         >
-          <LogOut className="w-4 h-4" strokeWidth={1.8} />
+          <LogOut className="w-4 h-4" strokeWidth={1.75} />
           <span>Sign out</span>
         </button>
-      </div>
+      </section>
     </div>
   );
 }

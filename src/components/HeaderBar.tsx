@@ -98,7 +98,7 @@ export function HeaderBar({
           )}
 
           {battery && effectiveStatus && (
-            <div className="hidden xs:block sm:block">
+            <div className="hidden sm:block">
               <StatusIndicator status={effectiveStatus} size="md" />
             </div>
           )}

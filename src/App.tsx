@@ -192,8 +192,7 @@ function CustomerPortal() {
         {fetchError && (
           <div
             role="alert"
-            className="mb-6 border-y border-r border-[#E6EAF0] bg-[#FAFBFD] pl-4 pr-4 py-3 text-[12.5px] text-[#B91C1C]"
-            style={{ borderLeft: '3px solid #EF4444' }}
+            className="mb-4 rounded-[22px] bg-[#FADAD8] px-5 py-3.5 text-[12.5px] text-[#991B1B]"
           >
             Unable to load battery telemetry: {fetchError}
           </div>
