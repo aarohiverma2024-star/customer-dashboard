@@ -163,8 +163,8 @@ function CustomerPortal() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center p-4">
-        <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#64748B]">
+      <div className="min-h-screen nmc-warm-canvas flex items-center justify-center p-4">
+        <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5C6472]">
           Verifying session
         </div>
       </div>
@@ -176,7 +176,7 @@ function CustomerPortal() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F8FB] flex flex-col">
+    <div className="min-h-screen nmc-warm-canvas flex flex-col">
       <HeaderBar
         activeTab={activeTab}
         hasAlert={alerts.length > 0}
@@ -188,13 +188,7 @@ function CustomerPortal() {
         onNavigate={setActiveTab}
       />
 
-      <main
-        className={
-          activeTab === 'location' && battery && effectiveStatus && !dataLoading
-            ? 'flex-1 w-full flex flex-col pb-[58px] md:pb-0'
-            : 'flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-5 pb-24 md:pb-12'
-        }
-      >
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-2 pb-28 md:pb-12">
         {fetchError && (
           <div
             role="alert"
@@ -231,36 +225,36 @@ function CustomerPortal() {
         ) : (
           <div className="space-y-4 sm:space-y-5 animate-view-enter">
             {activeTab === 'home' && (
-              <>
-                <AlertSection alerts={alerts} />
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div className="lg:col-span-6 space-y-4">
+                  <AlertSection alerts={alerts} />
 
-                <BatteryInstrument
-                  battery={battery}
-                  effectiveStatus={effectiveStatus}
-                  lowThresholdPct={lowThresholdPct}
-                  referenceNowMs={nowMs}
-                />
-
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
-                  <div className="lg:col-span-7">
-                    <PackLocationMap
-                      battery={battery}
-                      effectiveStatus={effectiveStatus}
-                      referenceNowMs={nowMs}
-                      variant="preview"
-                      onOpenFullLocation={() => setActiveTab('location')}
-                    />
-                  </div>
-
-                  <div className="lg:col-span-5">
-                    <TripBreakdown
-                      battery={battery}
-                      compact
-                      onOpenFullTrips={() => setActiveTab('trips')}
-                    />
-                  </div>
+                  <BatteryInstrument
+                    battery={battery}
+                    effectiveStatus={effectiveStatus}
+                    lowThresholdPct={lowThresholdPct}
+                    referenceNowMs={nowMs}
+                    onOpenLocation={() => setActiveTab('location')}
+                    onOpenTrips={() => setActiveTab('trips')}
+                  />
                 </div>
-              </>
+
+                <div className="lg:col-span-6 space-y-4 lg:pt-[76px]">
+                  <PackLocationMap
+                    battery={battery}
+                    effectiveStatus={effectiveStatus}
+                    referenceNowMs={nowMs}
+                    variant="preview"
+                    onOpenFullLocation={() => setActiveTab('location')}
+                  />
+
+                  <TripBreakdown
+                    battery={battery}
+                    compact
+                    onOpenFullTrips={() => setActiveTab('trips')}
+                  />
+                </div>
+              </div>
             )}
 
             {activeTab === 'trips' && (

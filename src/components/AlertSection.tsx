@@ -9,57 +9,63 @@ export function AlertSection({ alerts }: AlertSectionProps) {
   if (alerts.length === 0) return null;
 
   return (
-    <section aria-label="Battery alerts" className="space-y-2.5">
+    <section aria-label="Battery alerts" className="space-y-3">
       {alerts.map((alert) => {
-        const theme =
-          alert.type === 'fault'
+        // Tactile warm card treatment from Dribbble Screen 1 adapted to exact NMC PDF status colours
+        const style =
+          alert.type === 'low'
             ? {
-                bar: '#EF4444',
-                badgeBg: 'bg-[#FEF2F2]',
-                badgeText: 'text-[#991B1B]',
-                label: 'Fault · Action required',
+                cardBg: 'bg-[#F5D061]',
+                pillBg: 'bg-white/85 text-[#78450A]',
+                dot: 'bg-[#D48806]',
+                titleColor: 'text-[#090909]',
+                bodyColor: 'text-[#2B2512]',
+                metaColor: 'text-[#5C4B1B]',
+                badge: 'Low battery',
               }
-            : alert.type === 'low'
+            : alert.type === 'fault'
             ? {
-                bar: '#F59E0B',
-                badgeBg: 'bg-[#FFFBEB]',
-                badgeText: 'text-[#92400E]',
-                label: 'Low battery · Charge soon',
+                cardBg: 'bg-[#FAD9D6]',
+                pillBg: 'bg-white/90 text-[#991B1B]',
+                dot: 'bg-[#DC2626]',
+                titleColor: 'text-[#090909]',
+                bodyColor: 'text-[#4A1818]',
+                metaColor: 'text-[#7A2E2E]',
+                badge: 'Fault reported',
               }
             : {
-                bar: '#334155',
-                badgeBg: 'bg-[#F1F5F9]',
-                badgeText: 'text-[#1E293B]',
-                label: 'Offline · Stale readings',
+                cardBg: 'bg-[#DFDDD1]',
+                pillBg: 'bg-white/85 text-[#2B2E34]',
+                dot: 'bg-[#3F434A]',
+                titleColor: 'text-[#090909]',
+                bodyColor: 'text-[#373A40]',
+                metaColor: 'text-[#5C6472]',
+                badge: 'Offline (>10 min)',
               };
 
         return (
           <div
             key={alert.id}
             role={alert.type === 'fault' ? 'alert' : 'status'}
-            className="relative bg-white border border-[#E6EAF0] rounded-[10px] pl-4 pr-4 py-3.5 overflow-hidden space-y-1.5"
+            className={`rounded-[24px] p-5 space-y-2.5 ${style.cardBg}`}
           >
-            <span
-              aria-hidden="true"
-              className="absolute inset-y-0 left-0 w-[3.5px]"
-              style={{ backgroundColor: theme.bar }}
-            />
-
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span
-                className={`px-2 py-0.5 rounded font-medium ${theme.badgeBg} ${theme.badgeText}`}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-medium ${style.pillBg}`}
               >
-                {theme.label}
+                <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
+                <span>{style.badge}</span>
               </span>
-              <span className="font-mono text-[11px] text-[#536278] tabular-nums">
-                Last updated {formatDateTimeIST(alert.timestampIso)}
+
+              <span className={`font-mono text-[11px] tabular-nums ${style.metaColor}`}>
+                {formatDateTimeIST(alert.timestampIso)}
               </span>
             </div>
 
-            <p className="font-display text-[14px] font-semibold text-[#101B2D] leading-snug">
+            <p className={`font-display text-[15px] font-medium leading-snug ${style.titleColor}`}>
               {alert.whatHappened}
             </p>
-            <p className="text-[12.5px] text-[#536278] leading-relaxed">
+            <p className={`text-[12.5px] leading-relaxed ${style.bodyColor}`}>
               {alert.whatItMeans} {alert.actionGuidance}
             </p>
           </div>
