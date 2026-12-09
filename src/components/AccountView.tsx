@@ -86,7 +86,7 @@ export function AccountView({
               <div className="min-w-0">
                 <div className="text-[11.5px] text-[#8A887C]">Pack spec</div>
                 <div className={`text-[13.5px] sm:text-[14.5px] font-medium mt-1 tabular-nums truncate ${packValueTone}`}>
-                  60V · {battery.capacityAh}Ah
+                  {battery.capacityAh ? `60V · ${battery.capacityAh}Ah` : '60V · 16S'}
                 </div>
               </div>
             </div>

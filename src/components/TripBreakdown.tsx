@@ -104,7 +104,7 @@ export function TripBreakdown({
           </div>
         </div>
 
-        {/* 3-Column Summary (zero decorative brown or amber overrides) */}
+        {/* 3-Column Summary: Last trip distance + Estimated share + GPS/Est split */}
         <div className="rounded-[20px] bg-white px-4 py-3.5 space-y-2.5">
           <div className="grid grid-cols-3 gap-2 tabular-nums">
             <div>
@@ -114,15 +114,15 @@ export function TripBreakdown({
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-[#8A887C]">GPS</div>
-              <div className={`font-display text-[16px] font-medium mt-0.5 ${valueTextTone}`}>
-                {formatKm(trip.gnssDistanceKm)}
+              <div className="text-[11px] text-[#8A887C]">Estimated share</div>
+              <div className={`font-display text-[16px] font-medium mt-0.5 ${secondaryValueTone}`}>
+                {estPct.toFixed(1)}%
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-[#8A887C]">Estimated</div>
-              <div className={`font-display text-[16px] font-medium mt-0.5 ${secondaryValueTone}`}>
-                {formatKm(trip.estimatedDistanceKm)}
+              <div className="text-[11px] text-[#8A887C]">Est. / GPS</div>
+              <div className={`font-display text-[14.5px] font-medium mt-0.5 ${secondaryValueTone}`}>
+                {trip.estimatedDistanceKm.toFixed(1)} / {trip.gnssDistanceKm.toFixed(1)} km
               </div>
             </div>
           </div>
@@ -221,8 +221,8 @@ export function TripBreakdown({
               <h2 className="font-display text-[17px] font-medium text-[#090909] truncate">
                 Last recorded trip
               </h2>
-              <div className="text-[12.5px] text-[#7A786E] truncate tabular-nums">
-                {estPct.toFixed(0)}% estimated · {gnssPct.toFixed(0)}% GPS
+              <div className="text-[12px] text-[#7A786E] tabular-nums">
+                Estimated share {estPct.toFixed(1)}% · GPS {gnssPct.toFixed(1)}%
               </div>
             </div>
           </div>
@@ -332,6 +332,15 @@ export function TripBreakdown({
               </p>
             </div>
           )}
+        </div>
+
+        <div className="pt-2 border-t border-[#E6E3D6] flex items-center justify-between text-[11.5px] text-[#8A887C] tabular-nums">
+          <span>{isOffline ? 'Last seen' : 'Last updated'}</span>
+          <span className={`font-mono ${valueTextTone}`}>
+            {formatDateTimeIST(
+              isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
+            )}
+          </span>
         </div>
       </section>
     </div>

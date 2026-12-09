@@ -189,7 +189,7 @@ export function getDemoScenarioBattery(
         nickname: 'Pack Swift-12',
         capacityAh: 40,
         assignedCustomerEmail: email,
-        rawStatus: 'discharging',
+        rawStatus: 'low',
         soc: 14,
         terminalVoltage: 54.8,
         currentAmps: -4.2,

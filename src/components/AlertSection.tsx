@@ -54,6 +54,7 @@ export function AlertSection({ alerts }: AlertSectionProps) {
               <StatusIndicator status={alert.type} size="sm" />
 
               <span className={`font-mono text-[11px] tabular-nums ${style.metaColor}`}>
+                {alert.type === 'offline' ? 'Last seen ' : 'Last updated '}
                 {formatDateTimeIST(alert.timestampIso)}
               </span>
             </div>

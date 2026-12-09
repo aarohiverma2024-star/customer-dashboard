@@ -46,7 +46,7 @@ export interface CustomerLocation {
 export interface CustomerBattery {
   id: string;
   nickname: string;
-  capacityAh: 40 | 45;
+  capacityAh: 40 | 45 | null;
   assignedCustomerEmail: string;
   rawStatus: BatteryStatus;
   soc: number;

@@ -80,11 +80,13 @@ export function isTimestampStale(
 }
 
 /**
- * Enforce the PDF's 10-minute offline rule and low-battery threshold.
+ * Enforce the PDF's 10-minute offline rule and server-configured low-battery threshold.
+ * Note: Per Section 7 ("Low battery threshold (to set)"), no threshold is fabricated
+ * on the frontend when lowThresholdPct is null; backend rawStatus === 'low' is always respected.
  */
 export function deriveEffectiveStatus(
   battery: CustomerBattery,
-  lowThresholdPct: number,
+  lowThresholdPct: number | null,
   referenceNowMs: number = Date.now(),
   offlineMins: number = OFFLINE_TIMEOUT_MINS
 ): BatteryStatus {
@@ -101,8 +103,10 @@ export function deriveEffectiveStatus(
     return 'fault';
   }
   if (
-    (battery.soc < lowThresholdPct && battery.rawStatus !== 'charging') ||
-    battery.rawStatus === 'low'
+    battery.rawStatus === 'low' ||
+    (lowThresholdPct != null &&
+      battery.soc < lowThresholdPct &&
+      battery.rawStatus !== 'charging')
   ) {
     return 'low';
   }
@@ -111,12 +115,12 @@ export function deriveEffectiveStatus(
 
 /**
  * Plain-language alerts strictly derived from real battery conditions.
- * Never generates false alerts.
+ * Never generates false alerts or unconfirmed threshold numbers.
  */
 export function buildCustomerAlerts(
   battery: CustomerBattery,
   status: BatteryStatus,
-  lowThresholdPct: number
+  lowThresholdPct: number | null
 ): CustomerAlert[] {
   const alerts: CustomerAlert[] = [];
 
@@ -158,7 +162,10 @@ export function buildCustomerAlerts(
       type: 'low',
       title: 'Low battery',
       whatHappened: 'Your battery charge is running low.',
-      whatItMeans: `State of charge is ${Math.round(battery.soc)}%, which is below the ${lowThresholdPct}% threshold.`,
+      whatItMeans:
+        lowThresholdPct != null
+          ? `State of charge is ${Math.round(battery.soc)}%, which is below the ${lowThresholdPct}% low-battery threshold.`
+          : `State of charge is ${Math.round(battery.soc)}%, which has triggered a low-battery status.`,
       actionGuidance:
         'Plan a charging session soon to avoid unexpected range loss.',
       actionRequired: true,

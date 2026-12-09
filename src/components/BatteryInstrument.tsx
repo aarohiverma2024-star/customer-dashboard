@@ -14,7 +14,7 @@ import { StatusIndicator } from './StatusIndicator';
 interface BatteryInstrumentProps {
   battery: CustomerBattery;
   effectiveStatus: BatteryStatus;
-  lowThresholdPct: number;
+  lowThresholdPct: number | null;
   referenceNowMs: number;
   onOpenLocation: () => void;
   onOpenTrips: () => void;
@@ -172,17 +172,9 @@ export function BatteryInstrument({
           <h1 className="font-display text-[32px] sm:text-[38px] font-light text-[#090909] tracking-[-0.028em] leading-[1.08] truncate">
             {battery.nickname}
           </h1>
-          <div className="mt-1 flex items-center gap-1.5 text-[11.5px] sm:text-[12px] text-[#5C6472] tabular-nums whitespace-nowrap overflow-hidden">
-            <span className="font-mono font-medium text-[#090909]">
-              {battery.id}
-            </span>
-            <span>·</span>
-            <span className="truncate">
-              {isOffline ? 'Last seen ' : 'Updated '}
-              {formatDateTimeIST(
-                isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
-              )}
-            </span>
+          <div className="mt-1 text-[12px] text-[#5C6472] tabular-nums truncate">
+            60V NMC · 16S 21700
+            {battery.capacityAh ? ` · ${battery.capacityAh}Ah` : ''} · Daly BMS
           </div>
         </div>
       </div>
@@ -213,6 +205,15 @@ export function BatteryInstrument({
         <p className="text-[11px] text-[#8A887C]">
           Coulomb-counted via Daly BMS, recalibrated at rest
         </p>
+
+        <div className="pt-2.5 mt-1 border-t border-[#ECEAD9] flex items-center justify-between text-[11px] text-[#7A786E] tabular-nums">
+          <span>{isOffline ? 'Last seen' : 'Last updated'}</span>
+          <span className="font-mono text-[#5C6472]">
+            {formatDateTimeIST(
+              isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
+            )}
+          </span>
+        </div>
       </section>
 
       {/* Lower Deep-Obsidian Vessel — Pack Telemetry & Quick Rows (Dribbble Screen 3 Bottom) */}
@@ -233,7 +234,7 @@ export function BatteryInstrument({
               isOffline ? 'text-[#6B7280]' : 'text-[#F6F5EE]/90'
             }`}
           >
-            60V/{battery.capacityAh}Ah
+            {battery.capacityAh ? `60V/${battery.capacityAh}Ah` : '60V · 16S'}
           </span>
         </div>
 

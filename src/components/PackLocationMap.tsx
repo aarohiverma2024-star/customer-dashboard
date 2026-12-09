@@ -73,7 +73,7 @@ export function PackLocationMap({
 
     const map = L.map(containerRef.current, {
       center: [location.lat!, location.lng!],
-      zoom: variant === 'stage' ? 16 : 15,
+      zoom: variant === 'stage' ? 18 : 17,
       zoomControl: false,
       attributionControl: true,
     });
@@ -132,29 +132,29 @@ export function PackLocationMap({
       L.circle([lat, lng], {
         radius: location.accuracyMeters,
         color: markerColor,
-        weight: 1.5,
-        opacity: isFixStale ? 0.45 : 0.65,
+        weight: 1.75,
+        opacity: isFixStale ? 0.5 : 0.72,
         fillColor: markerColor,
-        fillOpacity: isFixStale ? 0.1 : 0.16,
+        fillOpacity: isFixStale ? 0.12 : 0.18,
       }).addTo(group);
     }
 
     const iconHtml = `
-      <div class="nmc-map-beacon" style="width: 26px; height: 26px;">
+      <div class="nmc-map-beacon" style="width: 24px; height: 24px;">
         ${
           !isFixStale
             ? `<span class="nmc-map-beacon-ring" style="background-color: ${markerColor}; opacity: 0.45;"></span>`
             : ''
         }
-        <span class="nmc-map-beacon-dot" style="width: 14px; height: 14px; background-color: ${markerColor};"></span>
+        <span class="nmc-map-beacon-dot" style="width: 12px; height: 12px; background-color: ${markerColor};"></span>
       </div>
     `;
 
     const customIcon = L.divIcon({
       className: '',
       html: iconHtml,
-      iconSize: [26, 26],
-      iconAnchor: [13, 13],
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
     });
 
     const marker = L.marker([lat, lng], { icon: customIcon }).addTo(group);
@@ -207,7 +207,7 @@ export function PackLocationMap({
     if (!mapRef.current || !hasCoordinates) return;
     mapRef.current.setView(
       [location.lat!, location.lng!],
-      variant === 'stage' ? 16 : 15,
+      variant === 'stage' ? 18 : 17,
       { animate: true }
     );
   };
@@ -296,10 +296,15 @@ export function PackLocationMap({
               {location.locationName ?? formatCoordPair(location.lat!, location.lng!)}
             </span>
             <span className="font-mono text-[11.5px] text-[#5C6472]">
-              Fix {formatDateTimeIST(location.lastGnssFixIso)}
+              Last fix {formatDateTimeIST(location.lastGnssFixIso)}
               {location.accuracyMeters != null
                 ? ` · ±${Math.round(location.accuracyMeters)} m`
                 : ''}
+              {' · '}
+              {isOffline ? 'Last seen ' : 'Last updated '}
+              {formatDateTimeIST(
+                isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
+              )}
             </span>
           </div>
         </div>
@@ -500,19 +505,30 @@ export function PackLocationMap({
 
             <div className="border-t-2 border-dotted border-[#E3E0D2] my-3.5" />
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] tabular-nums">
-              <div className="flex items-center gap-2">
-                <StatusIndicator status={effectiveStatus} size="sm" />
-                <span className={`text-[11.5px] ${readingTone}`}>
-                  {freshnessBadgeText}
-                </span>
+            <div className="space-y-2 text-[12px] tabular-nums">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <StatusIndicator status={effectiveStatus} size="sm" />
+                  <span className={`text-[11.5px] ${readingTone}`}>
+                    {freshnessBadgeText}
+                  </span>
+                </div>
+
+                {hasCoordinates && location.lastGnssFixIso && (
+                  <span className="font-mono text-[11px] text-[#5C6472]">
+                    Time of fix: {formatDateTimeIST(location.lastGnssFixIso)}
+                  </span>
+                )}
               </div>
 
-              <span className="font-mono text-[11.5px] text-[#7A786E]">
-                {location.lastGnssFixIso
-                  ? formatDateTimeIST(location.lastGnssFixIso)
-                  : `Updated ${formatDateTimeIST(battery.lastUpdatedIso)}`}
-              </span>
+              <div className="pt-1.5 border-t border-[#ECEAD9] flex items-center justify-between text-[11px] text-[#7A786E]">
+                <span>{isOffline ? 'Last seen' : 'Last updated'}</span>
+                <span className="font-mono text-[#5C6472]">
+                  {formatDateTimeIST(
+                    isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
+                  )}
+                </span>
+              </div>
             </div>
           </div>
         </section>
@@ -546,7 +562,7 @@ export function PackLocationMap({
       </div>
 
       {!hasCoordinates ? (
-        <div className="rounded-[20px] bg-[#F3F0E2] px-5 py-8 space-y-1.5">
+        <div className="rounded-[20px] bg-[#F3F0E2] px-5 py-7 space-y-2">
           <div className="font-display text-[15px] font-medium text-[#090909]">
             Last known location unavailable
           </div>
@@ -554,6 +570,14 @@ export function PackLocationMap({
             No GNSS fix has been reported for {battery.id} yet. Fixes are reported every
             minute while awake.
           </p>
+          <div className="pt-2 border-t border-[#E3E0D2] flex items-center justify-between text-[11px] text-[#7A786E] tabular-nums">
+            <span>{isOffline ? 'Last seen' : 'Last updated'}</span>
+            <span className="font-mono text-[#5C6472]">
+              {formatDateTimeIST(
+                isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
+              )}
+            </span>
+          </div>
         </div>
       ) : (
         <>
@@ -588,20 +612,33 @@ export function PackLocationMap({
             </div>
           </div>
 
-          <div className="rounded-[20px] bg-white px-4 py-3.5">
-            <div className={`font-display text-[14.5px] font-medium truncate ${readingTone}`}>
-              {location.locationName ??
-                formatCoordPair(location.lat!, location.lng!)}
+          <div className="rounded-[20px] bg-white px-4 py-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className={`font-display text-[14.5px] font-medium truncate ${readingTone}`}>
+                {location.locationName ??
+                  formatCoordPair(location.lat!, location.lng!)}
+              </div>
+              {location.accuracyMeters != null && (
+                <span className="font-mono text-[11px] text-[#5C6472] shrink-0 tabular-nums">
+                  ±{Math.round(location.accuracyMeters)} m
+                </span>
+              )}
             </div>
-            <div className="border-t-2 border-dotted border-[#E3E0D2] my-2.5" />
+            <div className="border-t-2 border-dotted border-[#E3E0D2]" />
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] tabular-nums">
               <div className="flex items-center gap-2">
                 <StatusIndicator status={effectiveStatus} size="sm" />
                 <span className={readingTone}>{freshnessBadgeText}</span>
               </div>
-              <span className="font-mono text-[#7A786E]">
+              <span className="font-mono text-[11px] text-[#5C6472]">
+                Fix: {formatDateTimeIST(location.lastGnssFixIso)}
+              </span>
+            </div>
+            <div className="pt-1.5 border-t border-[#ECEAD9] flex items-center justify-between text-[11px] text-[#7A786E] tabular-nums">
+              <span>{isOffline ? 'Last seen' : 'Last updated'}</span>
+              <span className="font-mono text-[#5C6472]">
                 {formatDateTimeIST(
-                  location.lastGnssFixIso ?? battery.lastUpdatedIso
+                  isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
                 )}
               </span>
             </div>

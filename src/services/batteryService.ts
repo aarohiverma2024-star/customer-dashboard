@@ -1,4 +1,4 @@
-import { FEATURE_FLAGS } from '../config/features';
+import { FEATURE_FLAGS, OFFLINE_TIMEOUT_MINS } from '../config/features';
 import { supabase } from '../lib/supabase';
 import { ChargePoint, CustomerBattery } from '../types/customer';
 import { formatTimeIST } from '../utils/formatters';
@@ -31,6 +31,12 @@ interface DbGpsFixRow {
   fix_time: string;
 }
 
+interface DbTripRow {
+  gnss_distance_km: number | string;
+  estimated_distance_km: number | string;
+  calibration_k_wh_per_km?: number | string | null;
+}
+
 interface DbTelemetryRow {
   recorded_at: string;
   soc: number | string;
@@ -39,27 +45,36 @@ interface DbTelemetryRow {
 }
 
 export interface CustomerThresholds {
-  lowBatteryThresholdPct: number;
+  lowBatteryThresholdPct: number | null;
   offlineTimeoutMins: number;
 }
 
 export async function fetchCustomerThresholds(): Promise<CustomerThresholds> {
   if (!supabase) {
-    return { lowBatteryThresholdPct: 20, offlineTimeoutMins: 10 };
+    return {
+      lowBatteryThresholdPct: null,
+      offlineTimeoutMins: OFFLINE_TIMEOUT_MINS,
+    };
   }
 
   const { data, error } = await supabase.rpc('get_customer_battery_thresholds');
   if (error || !data || !Array.isArray(data) || data.length === 0) {
-    return { lowBatteryThresholdPct: 20, offlineTimeoutMins: 10 };
+    return {
+      lowBatteryThresholdPct: null,
+      offlineTimeoutMins: OFFLINE_TIMEOUT_MINS,
+    };
   }
 
   const row = data[0] as {
-    low_battery_threshold_pct?: number;
-    offline_timeout_mins?: number;
+    low_battery_threshold_pct?: number | null;
+    offline_timeout_mins?: number | null;
   };
   return {
-    lowBatteryThresholdPct: Number(row.low_battery_threshold_pct ?? 20),
-    offlineTimeoutMins: Number(row.offline_timeout_mins ?? 10),
+    lowBatteryThresholdPct:
+      row.low_battery_threshold_pct != null
+        ? Number(row.low_battery_threshold_pct)
+        : null,
+    offlineTimeoutMins: Number(row.offline_timeout_mins ?? OFFLINE_TIMEOUT_MINS),
   };
 }
 
@@ -75,7 +90,7 @@ export async function fetchAssignedCustomerBattery(
     return { battery: null, error: 'Supabase client is not configured.' };
   }
 
-  const baseColumns = [
+  const coreColumns = [
     'id',
     'nickname',
     'assigned_customer_email',
@@ -95,14 +110,27 @@ export async function fetchAssignedCustomerBattery(
 
   // Only request lifetime_odometer_km if the client explicitly confirms customer access
   if (FEATURE_FLAGS.showLifetimeOdometer) {
-    baseColumns.push('lifetime_odometer_km');
+    coreColumns.push('lifetime_odometer_km');
   }
 
-  const { data: batteryRows, error: batteryErr } = await supabase
+  const columnsWithCapacity = [...coreColumns, 'capacity_ah'];
+
+  let { data: batteryRows, error: batteryErr } = await supabase
     .from('batteries')
-    .select(baseColumns.join(','))
+    .select(columnsWithCapacity.join(','))
     .ilike('assigned_customer_email', authenticatedEmail.trim())
     .limit(1);
+
+  // Graceful fallback if capacity_ah column has not been migrated yet on the shared DB
+  if (batteryErr && batteryErr.message.includes('capacity_ah')) {
+    const retry = await supabase
+      .from('batteries')
+      .select(coreColumns.join(','))
+      .ilike('assigned_customer_email', authenticatedEmail.trim())
+      .limit(1);
+    batteryRows = retry.data;
+    batteryErr = retry.error;
+  }
 
   if (batteryErr) {
     return { battery: null, error: batteryErr.message };
@@ -113,20 +141,40 @@ export async function fetchAssignedCustomerBattery(
     return { battery: null, error: null };
   }
 
-  const { data: gpsRows } = await supabase
-    .from('gps_fixes')
-    .select('lat,lng,accuracy_meters,location_name,fix_time')
-    .eq('battery_id', row.id)
-    .order('fix_time', { ascending: false })
-    .limit(16);
+  // Fetch latest GNSS fixes and latest separate trip record in parallel
+  const [gpsRes, tripRes] = await Promise.all([
+    supabase
+      .from('gps_fixes')
+      .select('lat,lng,accuracy_meters,location_name,fix_time')
+      .eq('battery_id', row.id)
+      .order('fix_time', { ascending: false })
+      .limit(16),
+    supabase
+      .from('trips')
+      .select('gnss_distance_km,estimated_distance_km,calibration_k_wh_per_km')
+      .eq('battery_id', row.id)
+      .order('ended_at', { ascending: false })
+      .limit(1),
+  ]);
 
-  const fixes = (gpsRows ?? []) as DbGpsFixRow[];
+  const fixes = (gpsRes.data ?? []) as DbGpsFixRow[];
   const latestFix = fixes[0] ?? null;
 
-  const gnssKm = Number(row.gnss_distance_km ?? 0);
-  const estKm = Number(row.estimated_distance_km ?? 0);
-  const totalLastTrip =
-    Number(row.last_trip_distance_km ?? 0) || Number((gnssKm + estKm).toFixed(1));
+  const latestTripRow = !tripRes.error
+    ? ((tripRes.data ?? []) as DbTripRow[])[0] ?? null
+    : null;
+
+  const gnssKm = Number(
+    latestTripRow?.gnss_distance_km ?? row.gnss_distance_km ?? 0
+  );
+  const estKm = Number(
+    latestTripRow?.estimated_distance_km ?? row.estimated_distance_km ?? 0
+  );
+  const totalLastTrip = latestTripRow
+    ? Number((gnssKm + estKm).toFixed(1))
+    : Number(row.last_trip_distance_km ?? 0) ||
+      Number((gnssKm + estKm).toFixed(1));
+
   const denom = gnssKm + estKm > 0 ? gnssKm + estKm : totalLastTrip;
   const estShare = denom > 0 ? Number(((estKm / denom) * 100).toFixed(1)) : 0;
   const gnssShare = denom > 0 ? Number((100 - estShare).toFixed(1)) : 100;
@@ -164,6 +212,7 @@ export async function fetchAssignedCustomerBattery(
                 60000
             )
           );
+          const cap = row.capacity_ah === 40 ? 2.4 : 2.7;
           lastChargeSession = {
             startTimeIso: first.recorded_at,
             endTimeIso: last.recorded_at,
@@ -171,7 +220,10 @@ export async function fetchAssignedCustomerBattery(
             startSoc: Number(first.soc),
             endSoc: Number(last.soc),
             energyAddedKwh: Number(
-              Math.max(0, ((Number(last.soc) - Number(first.soc)) / 100) * 2.7).toFixed(2)
+              Math.max(
+                0,
+                ((Number(last.soc) - Number(first.soc)) / 100) * cap
+              ).toFixed(2)
             ),
           };
         }
@@ -184,7 +236,15 @@ export async function fetchAssignedCustomerBattery(
       ? [...fixes].reverse().map((f) => [Number(f.lat), Number(f.lng)])
       : undefined;
 
-  const capacityAh: 40 | 45 = row.capacity_ah === 40 ? 40 : 45;
+  const capacityAh: 40 | 45 | null =
+    row.capacity_ah === 40 ? 40 : row.capacity_ah === 45 ? 45 : null;
+
+  const calibrationK =
+    latestTripRow?.calibration_k_wh_per_km != null
+      ? Number(latestTripRow.calibration_k_wh_per_km)
+      : row.calibration_k_wh_per_km != null
+      ? Number(row.calibration_k_wh_per_km)
+      : null;
 
   return {
     battery: {
@@ -206,10 +266,7 @@ export async function fetchAssignedCustomerBattery(
         estimatedDistanceKm: estKm,
         gnssSharePct: gnssShare,
         estimatedSharePct: estShare,
-        calibrationKWhPerKm:
-          row.calibration_k_wh_per_km != null
-            ? Number(row.calibration_k_wh_per_km)
-            : null,
+        calibrationKWhPerKm: calibrationK,
         ...(FEATURE_FLAGS.showLifetimeOdometer
           ? { lifetimeOdometerKm: Number(row.lifetime_odometer_km ?? 0) }
           : {}),

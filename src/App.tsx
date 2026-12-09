@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import {
-  DEFAULT_LOW_BATTERY_THRESHOLD_PCT,
   FEATURE_FLAGS,
   OFFLINE_TIMEOUT_MINS,
 } from './config/features';
@@ -48,9 +47,7 @@ function CustomerPortal() {
   const [dataLoading, setDataLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
-  const [lowThresholdPct, setLowThresholdPct] = useState(
-    DEFAULT_LOW_BATTERY_THRESHOLD_PCT
-  );
+  const [lowThresholdPct, setLowThresholdPct] = useState<number | null>(null);
   const [offlineTimeoutMins, setOfflineTimeoutMins] = useState(
     OFFLINE_TIMEOUT_MINS
   );
@@ -138,11 +135,20 @@ function CustomerPortal() {
       )
       .subscribe();
 
-    const pollTimer = window.setInterval(() => loadBatteryData(true), 60_000);
+    const pollTimer = window.setInterval(() => loadBatteryData(true), 30_000);
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        loadBatteryData(true);
+      }
+    };
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
 
     return () => {
       supabase?.removeChannel(channel);
       window.clearInterval(pollTimer);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     };
   }, [isConfigured, session, loadBatteryData]);
 

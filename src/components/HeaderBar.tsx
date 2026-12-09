@@ -1,6 +1,6 @@
 import { RefreshCw } from 'lucide-react';
 import { BatteryStatus, CustomerBattery, CustomerTab } from '../types/customer';
-import { STATUS_APPEARANCE } from '../utils/formatters';
+import { formatDateTimeIST, STATUS_APPEARANCE } from '../utils/formatters';
 import { BrandMark } from './BrandMark';
 import { StatusIndicator } from './StatusIndicator';
 
@@ -32,6 +32,7 @@ export function HeaderBar({
   onRefresh,
   onNavigate,
 }: HeaderBarProps) {
+  const isOffline = effectiveStatus === 'offline';
   const alertDotHex = alertStatus
     ? alertStatus === 'offline'
       ? '#9CA3AF'
@@ -54,9 +55,8 @@ export function HeaderBar({
         </div>
       )}
 
-      {/* Floating Pill Header matching Dribbble Reference Top Bar */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-3.5 pb-2 flex items-center justify-between gap-2">
-        {/* Left Brand Pill */}
+      {/* Row 1: Floating Pill Header matching Dribbble Reference Top Bar */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-3.5 pb-1.5 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => onNavigate('home')}
@@ -99,14 +99,8 @@ export function HeaderBar({
           })}
         </nav>
 
-        {/* Right Pack Pill + Persistent Battery Status Badge + Circular Refresh Button */}
+        {/* Right Persistent Battery Status Badge + Circular Refresh Button */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {battery && (
-            <span className="hidden sm:inline-flex h-[40px] px-3.5 rounded-full bg-white/85 shadow-[0_2px_10px_rgba(9,9,9,0.03)] items-center font-mono text-[11.5px] font-medium text-[#090909]">
-              {battery.id}
-            </span>
-          )}
-
           {battery && effectiveStatus && (
             <StatusIndicator status={effectiveStatus} size="md" />
           )}
@@ -126,6 +120,30 @@ export function HeaderBar({
           </button>
         </div>
       </div>
+
+      {/* Row 2: PDF Section 5 Header Context (Battery ID, Nickname, and "Last updated" time) */}
+      {battery && (
+        <div className="max-w-5xl mx-auto px-4 sm:px-8 pb-1.5">
+          <div className="rounded-[18px] sm:rounded-full bg-white/65 px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px] sm:text-[11.5px] tabular-nums">
+            <div className="flex items-center gap-1.5">
+              <span className="font-mono font-medium text-[#090909]">
+                {battery.id}
+              </span>
+              <span className="text-[#8A887C]">·</span>
+              <span className="font-medium text-[#374151]">
+                {battery.nickname}
+              </span>
+            </div>
+
+            <span className="font-mono text-[10.5px] sm:text-[11px] text-[#5C6472] whitespace-nowrap">
+              {isOffline ? 'Last seen: ' : 'Last updated: '}
+              {formatDateTimeIST(
+                isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
+              )}
+            </span>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

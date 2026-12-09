@@ -90,7 +90,7 @@ create policy "Admins manage customers"
 create table if not exists public.batteries (
   id text primary key,
   nickname text not null,
-  capacity_ah integer not null default 45 check (capacity_ah in (40, 45)),
+  capacity_ah integer check (capacity_ah in (40, 45)),
   assigned_customer_email text references public.customers(email) on delete set null,
   status text not null check (status in ('charging', 'discharging', 'idle', 'low', 'fault', 'offline')),
   soc numeric(5,2) not null,
@@ -108,6 +108,8 @@ create table if not exists public.batteries (
   last_seen_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.batteries add column if not exists capacity_ah integer check (capacity_ah in (40, 45));
 
 alter table public.batteries enable row level security;
 
@@ -178,6 +180,39 @@ create policy "Customers view GPS fixes for assigned batteries"
     exists (
       select 1 from public.batteries b
       where b.id = gps_fixes.battery_id
+        and lower(b.assigned_customer_email) = lower(auth.jwt() ->> 'email')
+    )
+  );
+
+-- 5b. Per-Trip Odometer Records (PDF Section 4: "Each trip stores GNSS distance and estimated distance separately")
+create table if not exists public.trips (
+  id uuid primary key default gen_random_uuid(),
+  battery_id text not null references public.batteries(id) on delete cascade,
+  started_at timestamptz,
+  ended_at timestamptz not null default now(),
+  gnss_distance_km numeric(10,2) not null default 0,
+  estimated_distance_km numeric(10,2) not null default 0,
+  energy_used_wh numeric(10,2),
+  calibration_k_wh_per_km numeric(6,2),
+  created_at timestamptz not null default now()
+);
+
+alter table public.trips enable row level security;
+
+drop policy if exists "Admins access all trips" on public.trips;
+create policy "Admins access all trips"
+  on public.trips for all
+  using (public.is_admin_user())
+  with check (public.is_admin_user());
+
+drop policy if exists "Customers view trips for assigned batteries" on public.trips;
+create policy "Customers view trips for assigned batteries"
+  on public.trips for select
+  using (
+    exists (
+      select 1 from public.batteries b
+      where b.id = trips.battery_id
+        and b.assigned_customer_email is not null
         and lower(b.assigned_customer_email) = lower(auth.jwt() ->> 'email')
     )
   );
