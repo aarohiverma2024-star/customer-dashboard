@@ -66,6 +66,20 @@ export function formatRelativeAge(
 }
 
 /**
+ * Check whether an ISO timestamp is older than the 10-minute staleness threshold.
+ */
+export function isTimestampStale(
+  iso: string | null | undefined,
+  referenceNowMs: number = Date.now(),
+  staleMins: number = OFFLINE_TIMEOUT_MINS
+): boolean {
+  if (!iso) return true;
+  const ts = new Date(iso).getTime();
+  if (Number.isNaN(ts)) return true;
+  return referenceNowMs - ts >= staleMins * 60_000;
+}
+
+/**
  * Enforce the PDF's 10-minute offline rule and low-battery threshold.
  */
 export function deriveEffectiveStatus(
@@ -74,9 +88,11 @@ export function deriveEffectiveStatus(
   referenceNowMs: number = Date.now(),
   offlineMins: number = OFFLINE_TIMEOUT_MINS
 ): BatteryStatus {
-  const lastSeenMs = new Date(battery.lastSeenIso).getTime();
-  const staleByAge =
-    !Number.isNaN(lastSeenMs) && referenceNowMs - lastSeenMs >= offlineMins * 60_000;
+  const staleByAge = isTimestampStale(
+    battery.lastSeenIso,
+    referenceNowMs,
+    offlineMins
+  );
 
   if (battery.rawStatus === 'offline' || staleByAge) {
     return 'offline';
@@ -191,39 +207,39 @@ export const STATUS_APPEARANCE: Record<BatteryStatus, StatusAppearance> = {
     label: 'Charging',
     plainSummary: 'Charge current is flowing into the pack',
     hex: '#10B981',
-    surfaceBg: 'bg-emerald-50/90',
-    border: 'border-emerald-200',
-    text: 'text-emerald-800',
+    surfaceBg: 'bg-[#ECFDF5]',
+    border: 'border-[#A7F3D0]',
+    text: 'text-[#065F46]',
     dot: 'bg-[#10B981]',
     trackFill: '#10B981',
   },
   discharging: {
     label: 'Discharging',
-    plainSummary: 'Power is flowing out of the pack',
+    plainSummary: 'Current is flowing out of the pack (vehicle in use)',
     hex: '#3B82F6',
-    surfaceBg: 'bg-blue-50/90',
-    border: 'border-blue-200',
-    text: 'text-blue-800',
+    surfaceBg: 'bg-[#EFF6FF]',
+    border: 'border-[#BFDBFE]',
+    text: 'text-[#1E40AF]',
     dot: 'bg-[#3B82F6]',
     trackFill: '#3B82F6',
   },
   idle: {
     label: 'Idle',
-    plainSummary: 'No significant current, vehicle parked',
+    plainSummary: 'No significant current, vehicle not moving',
     hex: '#64748B',
-    surfaceBg: 'bg-slate-100',
-    border: 'border-slate-200',
-    text: 'text-slate-700',
+    surfaceBg: 'bg-[#F1F5F9]',
+    border: 'border-[#CBD5E1]',
+    text: 'text-[#334155]',
     dot: 'bg-[#64748B]',
     trackFill: '#64748B',
   },
   low: {
     label: 'Low',
-    plainSummary: 'Battery level is below the low threshold',
+    plainSummary: 'Battery % below the low threshold',
     hex: '#F59E0B',
-    surfaceBg: 'bg-amber-50/95',
-    border: 'border-amber-200',
-    text: 'text-amber-800',
+    surfaceBg: 'bg-[#FFFBEB]',
+    border: 'border-[#FDE68A]',
+    text: 'text-[#92400E]',
     dot: 'bg-[#F59E0B]',
     trackFill: '#F59E0B',
   },
@@ -231,19 +247,19 @@ export const STATUS_APPEARANCE: Record<BatteryStatus, StatusAppearance> = {
     label: 'Fault',
     plainSummary: 'BMS or sensor fault reported',
     hex: '#EF4444',
-    surfaceBg: 'bg-red-50/95',
-    border: 'border-red-200',
-    text: 'text-red-800',
+    surfaceBg: 'bg-[#FEF2F2]',
+    border: 'border-[#FECACA]',
+    text: 'text-[#991B1B]',
     dot: 'bg-[#EF4444]',
     trackFill: '#EF4444',
   },
   offline: {
     label: 'Offline',
-    plainSummary: 'No report for 10 minutes — showing last known readings',
+    plainSummary: 'No report for 10 minutes',
     hex: '#334155',
-    surfaceBg: 'bg-slate-200/80',
-    border: 'border-slate-300',
-    text: 'text-slate-800',
+    surfaceBg: 'bg-[#E2E8F0]',
+    border: 'border-[#CBD5E1]',
+    text: 'text-[#1E293B]',
     dot: 'bg-[#334155]',
     trackFill: '#475569',
   },
