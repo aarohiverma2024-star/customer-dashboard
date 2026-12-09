@@ -179,7 +179,7 @@ function CustomerPortal() {
     <div className="min-h-screen nmc-warm-canvas flex flex-col">
       <HeaderBar
         activeTab={activeTab}
-        hasAlert={alerts.length > 0}
+        alertStatus={alerts.length > 0 ? effectiveStatus : null}
         battery={battery}
         effectiveStatus={effectiveStatus}
         isDemoMode={isDemoMode}
@@ -204,6 +204,7 @@ function CustomerPortal() {
           <AccountView
             email={email}
             battery={battery}
+            effectiveStatus={effectiveStatus}
             isDemoMode={isDemoMode}
             onSignOut={signOut}
           />
@@ -249,6 +250,7 @@ function CustomerPortal() {
 
                   <TripBreakdown
                     battery={battery}
+                    effectiveStatus={effectiveStatus}
                     compact
                     onOpenFullTrips={() => setActiveTab('trips')}
                   />
@@ -258,7 +260,7 @@ function CustomerPortal() {
 
             {activeTab === 'trips' && (
               <>
-                <TripBreakdown battery={battery} />
+                <TripBreakdown battery={battery} effectiveStatus={effectiveStatus} />
                 {(FEATURE_FLAGS.showChargeGraph || FEATURE_FLAGS.showLastChargeTime) && (
                   <Suspense fallback={null}>
                     <LazyChargeSessionPanel battery={battery} />
@@ -273,7 +275,7 @@ function CustomerPortal() {
       <MobileBottomNav
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        hasAlert={alerts.length > 0}
+        alertStatus={alerts.length > 0 ? effectiveStatus : null}
       />
     </div>
   );

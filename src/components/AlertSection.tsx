@@ -1,5 +1,6 @@
 import { CustomerAlert } from '../types/customer';
 import { formatDateTimeIST } from '../utils/formatters';
+import { StatusIndicator } from './StatusIndicator';
 
 interface AlertSectionProps {
   alerts: CustomerAlert[];
@@ -11,51 +12,46 @@ export function AlertSection({ alerts }: AlertSectionProps) {
   return (
     <section aria-label="Battery alerts" className="space-y-3">
       {alerts.map((alert) => {
-        // Tactile warm card treatment from Dribbble Screen 1 adapted to exact NMC PDF status colours
+        // Exact NMC PDF status colour mapping for alerts:
+        // Low -> Amber | Fault -> Red | Offline -> Dark grey
         const style =
           alert.type === 'low'
             ? {
-                cardBg: 'bg-[#F5D061]',
-                pillBg: 'bg-white/85 text-[#78450A]',
-                dot: 'bg-[#D48806]',
-                titleColor: 'text-[#090909]',
-                bodyColor: 'text-[#2B2512]',
-                metaColor: 'text-[#5C4B1B]',
-                badge: 'Low battery',
+                cardBg: 'bg-[#FFFBEB] border-[#F59E0B]',
+                accentBar: 'bg-[#D97706]',
+                titleColor: 'text-[#78350F]',
+                bodyColor: 'text-[#92400E]',
+                metaColor: 'text-[#92400E]',
               }
             : alert.type === 'fault'
             ? {
-                cardBg: 'bg-[#FAD9D6]',
-                pillBg: 'bg-white/90 text-[#991B1B]',
-                dot: 'bg-[#DC2626]',
-                titleColor: 'text-[#090909]',
-                bodyColor: 'text-[#4A1818]',
-                metaColor: 'text-[#7A2E2E]',
-                badge: 'Fault reported',
+                cardBg: 'bg-[#FEF2F2] border-[#FCA5A5]',
+                accentBar: 'bg-[#DC2626]',
+                titleColor: 'text-[#7F1D1D]',
+                bodyColor: 'text-[#991B1B]',
+                metaColor: 'text-[#991B1B]',
               }
             : {
-                cardBg: 'bg-[#DFDDD1]',
-                pillBg: 'bg-white/85 text-[#2B2E34]',
-                dot: 'bg-[#3F434A]',
-                titleColor: 'text-[#090909]',
-                bodyColor: 'text-[#373A40]',
-                metaColor: 'text-[#5C6472]',
-                badge: 'Offline (>10 min)',
+                cardBg: 'bg-[#E5E7EB] border-[#9CA3AF]',
+                accentBar: 'bg-[#374151]',
+                titleColor: 'text-[#1F2937]',
+                bodyColor: 'text-[#374151]',
+                metaColor: 'text-[#4B5563]',
               };
 
         return (
           <div
             key={alert.id}
             role={alert.type === 'fault' ? 'alert' : 'status'}
-            className={`rounded-[24px] p-5 space-y-2.5 ${style.cardBg}`}
+            className={`relative overflow-hidden rounded-[24px] border p-5 pl-6 space-y-2.5 shadow-[0_8px_24px_rgba(9,9,9,0.04)] ${style.cardBg}`}
           >
+            <span
+              aria-hidden="true"
+              className={`absolute inset-y-0 left-0 w-1.5 ${style.accentBar}`}
+            />
+
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-medium ${style.pillBg}`}
-              >
-                <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
-                <span>{style.badge}</span>
-              </span>
+              <StatusIndicator status={alert.type} size="sm" />
 
               <span className={`font-mono text-[11px] tabular-nums ${style.metaColor}`}>
                 {formatDateTimeIST(alert.timestampIso)}

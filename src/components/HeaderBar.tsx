@@ -1,11 +1,12 @@
 import { RefreshCw } from 'lucide-react';
 import { BatteryStatus, CustomerBattery, CustomerTab } from '../types/customer';
+import { STATUS_APPEARANCE } from '../utils/formatters';
 import { BrandMark } from './BrandMark';
 import { StatusIndicator } from './StatusIndicator';
 
 interface HeaderBarProps {
   activeTab: CustomerTab;
-  hasAlert: boolean;
+  alertStatus: BatteryStatus | null;
   battery: CustomerBattery | null;
   effectiveStatus: BatteryStatus | null;
   isDemoMode: boolean;
@@ -23,7 +24,7 @@ const NAV_PILLS: Array<{ id: CustomerTab; label: string }> = [
 
 export function HeaderBar({
   activeTab,
-  hasAlert,
+  alertStatus,
   battery,
   effectiveStatus,
   isDemoMode,
@@ -31,6 +32,12 @@ export function HeaderBar({
   onRefresh,
   onNavigate,
 }: HeaderBarProps) {
+  const alertDotHex = alertStatus
+    ? alertStatus === 'offline'
+      ? '#9CA3AF'
+      : STATUS_APPEARANCE[alertStatus].hex
+    : null;
+
   return (
     <header className="pt-safe z-30">
       {isDemoMode && (
@@ -61,7 +68,7 @@ export function HeaderBar({
           </span>
         </button>
 
-        {/* Center Desktop Floating Pill Tabs (matching "Directory" / "Org Chat" pills) */}
+        {/* Center Desktop Floating Pill Tabs */}
         <nav
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-2"
@@ -81,26 +88,27 @@ export function HeaderBar({
                 }`}
               >
                 <span>{item.label}</span>
-                {item.id === 'home' && hasAlert && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444]" />
+                {item.id === 'home' && alertDotHex && (
+                  <span
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{ backgroundColor: alertDotHex }}
+                  />
                 )}
               </button>
             );
           })}
         </nav>
 
-        {/* Right Pack Pill + Status + Circular Action Button */}
+        {/* Right Pack Pill + Persistent Battery Status Badge + Circular Refresh Button */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {battery && (
-            <span className="h-[40px] px-3.5 rounded-full bg-white/85 shadow-[0_2px_10px_rgba(9,9,9,0.03)] inline-flex items-center font-mono text-[11.5px] font-medium text-[#090909]">
+            <span className="hidden sm:inline-flex h-[40px] px-3.5 rounded-full bg-white/85 shadow-[0_2px_10px_rgba(9,9,9,0.03)] items-center font-mono text-[11.5px] font-medium text-[#090909]">
               {battery.id}
             </span>
           )}
 
           {battery && effectiveStatus && (
-            <div className="hidden sm:block">
-              <StatusIndicator status={effectiveStatus} size="md" />
-            </div>
+            <StatusIndicator status={effectiveStatus} size="md" />
           )}
 
           <button

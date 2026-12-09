@@ -29,7 +29,7 @@ export function BrandMark({
         strokeWidth="1.7"
         strokeLinecap="round"
       />
-      <rect x="5.2" y="7.8" width="3.1" height="6.4" rx="1" fill="#E9AB32" />
+      <rect x="5.2" y="7.8" width="3.1" height="6.4" rx="1" fill={primary} />
       <rect x="9.45" y="7.8" width="3.1" height="6.4" rx="1" fill={primary} />
       <rect
         x="13.7"

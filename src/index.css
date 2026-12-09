@@ -6,7 +6,7 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Dribbble reference neutral & warm atmospheric palette */
+  /* Dribbble reference neutral & warm atmospheric palette (non-status surfaces only) */
   --color-canvas: #ECEAD9;
   --color-canvas-warm: #F6F0D8;
   --color-vessel-white: #FAF9F4;
@@ -17,16 +17,14 @@
   --color-ink-muted: #8A887C;
   --color-stone: #AFAE9E;
   --color-sand: #D8D0AA;
-  --color-amber-ref: #E9AB32;
-  --color-terracotta: #985337;
 
-  /* NMC PDF status colour tokens */
-  --color-status-charging: #22C55E;
-  --color-status-discharging: #3B82F6;
-  --color-status-idle: #5C6472;
-  --color-status-low: #E9AB32;
-  --color-status-fault: #EF4444;
-  --color-status-offline: #434750;
+  /* NMC PDF status colour tokens (accessible shades representing PDF colour names) */
+  --color-status-charging: #16A34A;
+  --color-status-discharging: #2563EB;
+  --color-status-idle: #6B7280;
+  --color-status-low: #D97706;
+  --color-status-fault: #DC2626;
+  --color-status-offline: #374151;
 }
 
 @layer base {

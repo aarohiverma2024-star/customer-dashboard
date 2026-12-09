@@ -194,11 +194,16 @@ export interface StatusAppearance {
   border: string;
   text: string;
   dot: string;
+  darkSurfaceBg: string;
+  darkBorder: string;
+  darkText: string;
+  darkDot: string;
   trackFill: string;
 }
 
 /**
- * Exact status colour semantics from Section 3 of the NMC PDF:
+ * Accessible shades faithfully representing the status colour names
+ * specified in the NMC Battery Pack Monitoring PDF:
  * Charging -> Green | Discharging -> Blue | Idle -> Grey
  * Low -> Amber | Fault -> Red | Offline -> Dark grey
  */
@@ -206,62 +211,86 @@ export const STATUS_APPEARANCE: Record<BatteryStatus, StatusAppearance> = {
   charging: {
     label: 'Charging',
     plainSummary: 'Charge current is flowing into the pack',
-    hex: '#22C55E',
-    surfaceBg: 'bg-[#DCEFD6]',
-    border: 'border-transparent',
-    text: 'text-[#166534]',
+    hex: '#16A34A',
+    surfaceBg: 'bg-[#DCFCE7]',
+    border: 'border-[#86EFAC]',
+    text: 'text-[#14532D]',
     dot: 'bg-[#16A34A]',
-    trackFill: '#22C55E',
+    darkSurfaceBg: 'bg-[#16A34A]/20',
+    darkBorder: 'border-[#22C55E]/40',
+    darkText: 'text-[#4ADE80]',
+    darkDot: 'bg-[#22C55E]',
+    trackFill: '#16A34A',
   },
   discharging: {
     label: 'Discharging',
     plainSummary: 'Current is flowing out of the pack (vehicle in use)',
-    hex: '#3B82F6',
-    surfaceBg: 'bg-[#DCE7FA]',
-    border: 'border-transparent',
-    text: 'text-[#1E40AF]',
+    hex: '#2563EB',
+    surfaceBg: 'bg-[#DBEAFE]',
+    border: 'border-[#93C5FD]',
+    text: 'text-[#1E3A8A]',
     dot: 'bg-[#2563EB]',
-    trackFill: '#3B82F6',
+    darkSurfaceBg: 'bg-[#2563EB]/20',
+    darkBorder: 'border-[#60A5FA]/45',
+    darkText: 'text-[#93C5FD]',
+    darkDot: 'bg-[#3B82F6]',
+    trackFill: '#2563EB',
   },
   idle: {
     label: 'Idle',
     plainSummary: 'No significant current, vehicle not moving',
     hex: '#6B7280',
-    surfaceBg: 'bg-[#E5E3D7]',
-    border: 'border-transparent',
-    text: 'text-[#373B42]',
-    dot: 'bg-[#5C6472]',
-    trackFill: '#787E8A',
+    surfaceBg: 'bg-[#F3F4F6]',
+    border: 'border-[#D1D5DB]',
+    text: 'text-[#374151]',
+    dot: 'bg-[#6B7280]',
+    darkSurfaceBg: 'bg-[#6B7280]/25',
+    darkBorder: 'border-[#9CA3AF]/40',
+    darkText: 'text-[#E5E7EB]',
+    darkDot: 'bg-[#9CA3AF]',
+    trackFill: '#6B7280',
   },
   low: {
     label: 'Low',
     plainSummary: 'Battery % below the low threshold',
-    hex: '#E9AB32',
-    surfaceBg: 'bg-[#F7E3B5]',
-    border: 'border-transparent',
-    text: 'text-[#78450A]',
-    dot: 'bg-[#D48806]',
-    trackFill: '#E9AB32',
+    hex: '#D97706',
+    surfaceBg: 'bg-[#FEF3C7]',
+    border: 'border-[#F59E0B]',
+    text: 'text-[#92400E]',
+    dot: 'bg-[#D97706]',
+    darkSurfaceBg: 'bg-[#D97706]/22',
+    darkBorder: 'border-[#F59E0B]/45',
+    darkText: 'text-[#FBBF24]',
+    darkDot: 'bg-[#F59E0B]',
+    trackFill: '#D97706',
   },
   fault: {
     label: 'Fault',
     plainSummary: 'BMS or sensor fault reported',
-    hex: '#EF4444',
-    surfaceBg: 'bg-[#FADAD8]',
-    border: 'border-transparent',
+    hex: '#DC2626',
+    surfaceBg: 'bg-[#FEE2E2]',
+    border: 'border-[#FCA5A5]',
     text: 'text-[#991B1B]',
     dot: 'bg-[#DC2626]',
-    trackFill: '#EF4444',
+    darkSurfaceBg: 'bg-[#DC2626]/22',
+    darkBorder: 'border-[#F87171]/45',
+    darkText: 'text-[#FCA5A5]',
+    darkDot: 'bg-[#EF4444]',
+    trackFill: '#DC2626',
   },
   offline: {
     label: 'Offline',
     plainSummary: 'No report for 10 minutes',
-    hex: '#4A4E57',
-    surfaceBg: 'bg-[#DDDCD2]',
-    border: 'border-transparent',
-    text: 'text-[#2B2E34]',
-    dot: 'bg-[#3F434A]',
-    trackFill: '#5C6472',
+    hex: '#374151',
+    surfaceBg: 'bg-[#374151]',
+    border: 'border-[#1F2937]',
+    text: 'text-[#F9FAFB]',
+    dot: 'bg-[#9CA3AF]',
+    darkSurfaceBg: 'bg-[#374151]',
+    darkBorder: 'border-[#4B5563]',
+    darkText: 'text-[#D1D5DB]',
+    darkDot: 'bg-[#9CA3AF]',
+    trackFill: '#374151',
   },
 };
 

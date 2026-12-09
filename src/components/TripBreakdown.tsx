@@ -1,22 +1,26 @@
 import { useState } from 'react';
 import { ArrowUpRight, ChevronDown, Route } from 'lucide-react';
 import { FEATURE_FLAGS } from '../config/features';
-import { CustomerBattery } from '../types/customer';
+import { BatteryStatus, CustomerBattery } from '../types/customer';
 import { formatDateTimeIST, formatKm } from '../utils/formatters';
+import { StatusIndicator } from './StatusIndicator';
 
 interface TripBreakdownProps {
   battery: CustomerBattery;
+  effectiveStatus: BatteryStatus;
   compact?: boolean;
   onOpenFullTrips?: () => void;
 }
 
 export function TripBreakdown({
   battery,
+  effectiveStatus,
   compact = false,
   onOpenFullTrips,
 }: TripBreakdownProps) {
   const [rulesOpen, setRulesOpen] = useState(false);
   const { trip } = battery;
+  const isOffline = effectiveStatus === 'offline';
 
   const gnssPct = Math.max(0, Math.min(100, trip.gnssSharePct));
   const estPct = Math.max(0, Math.min(100, trip.estimatedSharePct));
@@ -24,6 +28,9 @@ export function TripBreakdown({
   // Optical flex weights so both pills stay readable while preserving visual proportion
   const gnssFlex = Math.max(22, gnssPct);
   const estFlex = estPct > 0 ? Math.max(24, estPct) : 0;
+
+  const valueTextTone = isOffline ? 'text-[#6B7280]' : 'text-[#090909]';
+  const secondaryValueTone = isOffline ? 'text-[#6B7280]' : 'text-[#374151]';
 
   // ---------------------------------------------------------------------------
   // HOME OVERVIEW COMPACT TRIP VESSEL
@@ -35,9 +42,16 @@ export function TripBreakdown({
         className="nmc-vessel-light rounded-[28px] p-5 space-y-4"
       >
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-[19px] font-normal text-[#090909]">
-            Last trip
-          </h2>
+          <div className="flex items-center gap-2.5">
+            <h2 className="font-display text-[19px] font-normal text-[#090909]">
+              Last trip
+            </h2>
+            {isOffline && (
+              <span className="text-[11px] font-medium text-[#6B7280]">
+                · Last known
+              </span>
+            )}
+          </div>
 
           {onOpenFullTrips && (
             <button
@@ -57,9 +71,15 @@ export function TripBreakdown({
             <div className="text-[11.5px] text-[#5C6472] mb-1.5 pl-1">
               GPS-derived
             </div>
-            <div className="h-10 rounded-full bg-[#1E1F22] text-[#F6F5EE] px-4 flex items-center justify-between text-[12.5px] font-medium tabular-nums">
+            <div
+              className={`h-10 rounded-full px-4 flex items-center justify-between text-[12.5px] font-medium tabular-nums ${
+                isOffline
+                  ? 'bg-[#4B5563] text-[#E5E7EB]'
+                  : 'bg-[#1E1F22] text-[#F6F5EE]'
+              }`}
+            >
               <span>{gnssPct.toFixed(0)}%</span>
-              <span className="text-[#AFAE9E] text-[11.5px]">
+              <span className="text-[#D1D5DB] text-[11.5px]">
                 {formatKm(trip.gnssDistanceKm)}
               </span>
             </div>
@@ -72,39 +92,49 @@ export function TripBreakdown({
             <div className="text-[11.5px] text-[#5C6472] mb-1.5 pl-1">
               Estimated
             </div>
-            <div className="h-10 rounded-full nmc-hatch-pill border border-[#1E1F22]/75 text-[#090909] px-3.5 flex items-center justify-between text-[12.5px] font-medium tabular-nums">
+            <div
+              className={`h-10 rounded-full nmc-hatch-pill px-3.5 flex items-center justify-between text-[12.5px] font-medium tabular-nums ${
+                isOffline
+                  ? 'border border-[#6B7280] text-[#6B7280]'
+                  : 'border border-[#1E1F22]/75 text-[#090909]'
+              }`}
+            >
               <span>{estPct.toFixed(0)}%</span>
             </div>
           </div>
         </div>
 
-        {/* 3-Column Summary */}
+        {/* 3-Column Summary (zero decorative brown or amber overrides) */}
         <div className="rounded-[20px] bg-white px-4 py-3.5 space-y-2.5">
           <div className="grid grid-cols-3 gap-2 tabular-nums">
             <div>
               <div className="text-[11px] text-[#8A887C]">Last trip</div>
-              <div className="font-display text-[16px] font-medium text-[#090909] mt-0.5">
+              <div className={`font-display text-[16px] font-medium mt-0.5 ${valueTextTone}`}>
                 {formatKm(trip.lastTripDistanceKm)}
               </div>
             </div>
             <div>
               <div className="text-[11px] text-[#8A887C]">GPS</div>
-              <div className="font-display text-[16px] font-medium text-[#090909] mt-0.5">
+              <div className={`font-display text-[16px] font-medium mt-0.5 ${valueTextTone}`}>
                 {formatKm(trip.gnssDistanceKm)}
               </div>
             </div>
             <div>
               <div className="text-[11px] text-[#8A887C]">Estimated</div>
-              <div className="font-display text-[16px] font-medium text-[#985337] mt-0.5">
+              <div className={`font-display text-[16px] font-medium mt-0.5 ${secondaryValueTone}`}>
                 {formatKm(trip.estimatedDistanceKm)}
               </div>
             </div>
           </div>
 
           <div className="pt-2 border-t border-[#ECEAD9] flex items-center justify-between text-[11.5px] tabular-nums">
-            <span className="text-[#8A887C]">Last updated</span>
-            <span className="font-mono text-[11px] text-[#090909]">
-              {formatDateTimeIST(battery.lastUpdatedIso)}
+            <span className="text-[#8A887C]">
+              {isOffline ? 'Last seen' : 'Last updated'}
+            </span>
+            <span className={`font-mono text-[11px] ${valueTextTone}`}>
+              {formatDateTimeIST(
+                isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
+              )}
             </span>
           </div>
         </div>
@@ -118,10 +148,16 @@ export function TripBreakdown({
   return (
     <div className="max-w-2xl mx-auto space-y-4 animate-view-enter">
       {/* Editorial Title Directly on Cream Canvas */}
-      <div className="px-1 pt-1">
-        <h1 className="font-display text-[32px] sm:text-[38px] font-light text-[#090909] tracking-[-0.028em] leading-[1.08]">
-          Trips
-        </h1>
+      <div className="px-1 pt-1 flex items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-[32px] sm:text-[38px] font-light text-[#090909] tracking-[-0.028em] leading-[1.08]">
+            Trips
+          </h1>
+          <div className="mt-1 text-[12px] text-[#5C6472]">
+            {battery.id} · {battery.nickname}
+            {isOffline ? ' · Showing last known readings' : ''}
+          </div>
+        </div>
       </div>
 
       {/* Dribbble Screen 1 Signature Proportional Pill Strip on Cream Canvas */}
@@ -131,9 +167,15 @@ export function TripBreakdown({
             <div className="text-[12px] text-[#2B2A26] mb-1.5 pl-1">
               GPS-derived
             </div>
-            <div className="h-[44px] rounded-full bg-[#1E1F22] text-[#F6F5EE] px-4 flex items-center justify-between text-[13px] font-medium tabular-nums">
+            <div
+              className={`h-[44px] rounded-full px-4 flex items-center justify-between text-[13px] font-medium tabular-nums ${
+                isOffline
+                  ? 'bg-[#4B5563] text-[#E5E7EB]'
+                  : 'bg-[#1E1F22] text-[#F6F5EE]'
+              }`}
+            >
               <span>{gnssPct.toFixed(0)}%</span>
-              <span className="text-[#AFAE9E] text-[12px]">
+              <span className="text-[#D1D5DB] text-[12px]">
                 {formatKm(trip.gnssDistanceKm)}
               </span>
             </div>
@@ -146,58 +188,67 @@ export function TripBreakdown({
             <div className="text-[12px] text-[#2B2A26] mb-1.5 pl-1">
               Estimated
             </div>
-            <div className="h-[44px] rounded-full nmc-hatch-pill border border-[#1E1F22] text-[#090909] px-3.5 flex items-center justify-center text-[13px] font-medium tabular-nums">
+            <div
+              className={`h-[44px] rounded-full nmc-hatch-pill px-3.5 flex items-center justify-center text-[13px] font-medium tabular-nums ${
+                isOffline
+                  ? 'border border-[#6B7280] text-[#6B7280]'
+                  : 'border border-[#1E1F22] text-[#090909]'
+              }`}
+            >
               <span>{estPct.toFixed(0)}%</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Primary Structured 3-Column Trip Card (matching Dribbble Screen 1 Attribute Card) */}
+      {/* Primary Structured 3-Column Trip Card with True NMC PDF Status Badge */}
       <section
         aria-label="Last trip details"
         className="nmc-vessel-light rounded-[28px] p-5 sm:p-6 space-y-5"
       >
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-full bg-[#1E1F22] text-[#F6F5EE] flex items-center justify-center shrink-0">
+            <div
+              className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${
+                isOffline
+                  ? 'bg-[#374151] text-[#D1D5DB]'
+                  : 'bg-[#1E1F22] text-[#F6F5EE]'
+              }`}
+            >
               <Route className="w-4 h-4" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
               <h2 className="font-display text-[17px] font-medium text-[#090909] truncate">
                 Last recorded trip
               </h2>
-              <div className="text-[12.5px] text-[#7A786E] truncate">
-                {battery.id} · {battery.nickname}
+              <div className="text-[12.5px] text-[#7A786E] truncate tabular-nums">
+                {estPct.toFixed(0)}% estimated · {gnssPct.toFixed(0)}% GPS
               </div>
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7E3B5] text-[#78450A] text-[12px] font-medium shrink-0 tabular-nums">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D48806]" />
-            <span>{estPct.toFixed(0)}% Est.</span>
-          </span>
+          <StatusIndicator status={effectiveStatus} size="sm" />
         </div>
 
-        {/* 3-Column Attribute Row */}
+        {/* 3-Column Attribute Row (greyed out when Offline) */}
         <div className="grid grid-cols-3 gap-3 pt-1 tabular-nums">
           <div>
             <div className="text-[12px] text-[#8A887C]">Last trip</div>
-            <div className="font-display text-[20px] sm:text-[24px] font-medium text-[#090909] mt-1">
+            <div className={`font-display text-[20px] sm:text-[24px] font-medium mt-1 ${valueTextTone}`}>
               {formatKm(trip.lastTripDistanceKm)}
             </div>
           </div>
 
           <div>
             <div className="text-[12px] text-[#8A887C]">GPS-derived</div>
-            <div className="font-display text-[20px] sm:text-[24px] font-medium text-[#090909] mt-1">
+            <div className={`font-display text-[20px] sm:text-[24px] font-medium mt-1 ${valueTextTone}`}>
               {formatKm(trip.gnssDistanceKm)}
             </div>
           </div>
 
           <div>
             <div className="text-[12px] text-[#8A887C]">Estimated</div>
-            <div className="font-display text-[20px] sm:text-[24px] font-medium text-[#985337] mt-1">
+            <div className={`font-display text-[20px] sm:text-[24px] font-medium mt-1 ${secondaryValueTone}`}>
               {formatKm(trip.estimatedDistanceKm)}
             </div>
           </div>
@@ -206,16 +257,20 @@ export function TripBreakdown({
         {FEATURE_FLAGS.showLifetimeOdometer && trip.lifetimeOdometerKm != null && (
           <div className="pt-3 border-t border-[#E6E3D6] flex items-center justify-between text-[13px] tabular-nums">
             <span className="text-[#8A887C]">Lifetime odometer</span>
-            <span className="font-medium text-[#090909]">
+            <span className={`font-medium ${valueTextTone}`}>
               {formatKm(trip.lifetimeOdometerKm)}
             </span>
           </div>
         )}
 
         <div className="pt-3 border-t border-[#E6E3D6] flex flex-wrap items-center justify-between gap-2 text-[12.5px] tabular-nums">
-          <span className="text-[#8A887C]">Last updated</span>
-          <span className="font-mono text-[12px] font-medium text-[#090909]">
-            {formatDateTimeIST(battery.lastUpdatedIso)}
+          <span className="text-[#8A887C]">
+            {isOffline ? 'Last seen' : 'Last updated'}
+          </span>
+          <span className={`font-mono text-[12px] font-medium ${valueTextTone}`}>
+            {formatDateTimeIST(
+              isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
+            )}
           </span>
         </div>
       </section>

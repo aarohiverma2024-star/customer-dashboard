@@ -20,6 +20,7 @@ import {
   isTimestampStale,
   STATUS_APPEARANCE,
 } from '../utils/formatters';
+import { StatusIndicator } from './StatusIndicator';
 
 interface PackLocationMapProps {
   battery: CustomerBattery;
@@ -52,9 +53,9 @@ export function PackLocationMap({
   const isOffline = effectiveStatus === 'offline';
   const isFixStale =
     isOffline || isTimestampStale(location.lastGnssFixIso, referenceNowMs);
-  const markerColor = isFixStale
-    ? '#5C6472'
-    : STATUS_APPEARANCE[effectiveStatus].hex;
+  // Always reflect exact NMC PDF battery status colour on map beacon & accuracy circle
+  const markerColor = STATUS_APPEARANCE[effectiveStatus].hex;
+  const readingTone = isOffline ? 'text-[#6B7280]' : 'text-[#090909]';
 
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -317,6 +318,10 @@ export function PackLocationMap({
           <h1 className="font-display text-[32px] sm:text-[38px] font-light text-[#090909] tracking-[-0.028em] leading-[1.08]">
             Location
           </h1>
+          <div className="mt-1 text-[12px] text-[#5C6472]">
+            {battery.id} · {battery.nickname}
+            {isOffline ? ' · Showing last known readings' : ''}
+          </div>
         </div>
 
         {/* Two Compact Summary Tiles (matching "MacBook Pro / iPhone 16 Pro" tiles on Screen 2) */}
@@ -326,7 +331,7 @@ export function PackLocationMap({
               <Clock className="w-4 h-4" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <div className="text-[13px] font-medium text-[#090909] truncate">
+              <div className={`text-[13px] font-medium truncate ${readingTone}`}>
                 {!hasCoordinates
                   ? 'Unavailable'
                   : isFixStale
@@ -346,7 +351,7 @@ export function PackLocationMap({
               <Radio className="w-4 h-4" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <div className="text-[13px] font-medium text-[#090909] truncate tabular-nums">
+              <div className={`text-[13px] font-medium truncate tabular-nums ${readingTone}`}>
                 {hasCoordinates && location.accuracyMeters != null
                   ? `±${Math.round(location.accuracyMeters)} m`
                   : 'No radius'}
@@ -452,11 +457,17 @@ export function PackLocationMap({
           <div className="rounded-[24px] bg-white px-4 py-4 sm:px-5 shadow-[0_6px_22px_rgba(9,9,9,0.04)]">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-11 h-11 rounded-[14px] bg-[#1E1F22] text-[#F6F5EE] flex items-center justify-center shrink-0">
+                <div
+                  className={`w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 ${
+                    isOffline
+                      ? 'bg-[#374151] text-[#D1D5DB]'
+                      : 'bg-[#1E1F22] text-[#F6F5EE]'
+                  }`}
+                >
                   <Navigation className="w-4 h-4" strokeWidth={1.75} />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-display text-[15.5px] font-medium text-[#090909] leading-snug truncate">
+                  <div className={`font-display text-[15.5px] font-medium leading-snug truncate ${readingTone}`}>
                     {hasCoordinates
                       ? location.locationName ??
                         formatCoordPair(location.lat!, location.lng!)
@@ -490,13 +501,12 @@ export function PackLocationMap({
             <div className="border-t-2 border-dotted border-[#E3E0D2] my-3.5" />
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] tabular-nums">
-              <span className="inline-flex items-center gap-2 font-medium text-[#090909]">
-                <span
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: markerColor }}
-                />
-                <span>{freshnessBadgeText}</span>
-              </span>
+              <div className="flex items-center gap-2">
+                <StatusIndicator status={effectiveStatus} size="sm" />
+                <span className={`text-[11.5px] ${readingTone}`}>
+                  {freshnessBadgeText}
+                </span>
+              </div>
 
               <span className="font-mono text-[11.5px] text-[#7A786E]">
                 {location.lastGnssFixIso
@@ -579,19 +589,16 @@ export function PackLocationMap({
           </div>
 
           <div className="rounded-[20px] bg-white px-4 py-3.5">
-            <div className="font-display text-[14.5px] font-medium text-[#090909] truncate">
+            <div className={`font-display text-[14.5px] font-medium truncate ${readingTone}`}>
               {location.locationName ??
                 formatCoordPair(location.lat!, location.lng!)}
             </div>
             <div className="border-t-2 border-dotted border-[#E3E0D2] my-2.5" />
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] tabular-nums">
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#090909]">
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: markerColor }}
-                />
-                <span>{freshnessBadgeText}</span>
-              </span>
+              <div className="flex items-center gap-2">
+                <StatusIndicator status={effectiveStatus} size="sm" />
+                <span className={readingTone}>{freshnessBadgeText}</span>
+              </div>
               <span className="font-mono text-[#7A786E]">
                 {formatDateTimeIST(
                   location.lastGnssFixIso ?? battery.lastUpdatedIso

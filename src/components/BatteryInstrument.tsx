@@ -39,35 +39,33 @@ function describeArc(
   const end = polarToCartesian(cx, cy, r, endDeg);
   const sweepAngle = Math.abs(startDeg - endDeg);
   const largeArcFlag = sweepAngle > 180 ? 1 : 0;
-  // Moving clockwise from left (180°) toward right (0°) in screen coords (y down)
   return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArcFlag} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
 }
 
 /**
  * Dual-segment thick rounded-cap semi-circular arch gauge matching
- * Screen 3 ("Security status / 78%") of the Dribbble reference.
+ * Screen 3 ("Security status / 78%") of the Dribbble reference,
+ * coloured strictly with the NMC PDF status colour mapping.
  */
 function ArchSocGauge({
   soc,
-  statusLabel,
+  status,
   activeHex,
   isOffline,
 }: {
   soc: number;
-  statusLabel: string;
+  status: BatteryStatus;
   activeHex: string;
   isOffline: boolean;
 }) {
   const clamped = Math.max(0, Math.min(100, soc));
+  const meta = STATUS_APPEARANCE[status];
   const cx = 130;
   const cy = 118;
   const r = 88;
-  const remainingColor = isOffline ? '#C9C6B8' : '#222326';
-  const fillColor = isOffline ? '#7B7E86' : activeHex;
+  const remainingColor = isOffline ? '#D1D5DB' : '#222326';
+  const fillColor = isOffline ? '#374151' : activeHex;
 
-  // Gap in degrees between filled arc and dark remaining arc.
-  // Round caps add ~6.8° on each side, so 20° center-to-center leaves a crisp ~10px gap
-  // matching the Nixtio Dribbble Screen 3 ("78%") arch gauge.
   const gapDeg = clamped > 4 && clamped < 96 ? 20 : 0;
   const activeSweep = (clamped / 100) * (180 - gapDeg);
 
@@ -80,9 +78,9 @@ function ArchSocGauge({
         viewBox="0 0 260 138"
         className="w-full max-w-[262px] h-auto overflow-visible select-none"
         role="img"
-        aria-label={`State of charge ${Math.round(clamped)} percent, ${statusLabel}`}
+        aria-label={`State of charge ${Math.round(clamped)} percent, ${meta.label}`}
       >
-        {/* Active SOC Arc */}
+        {/* Active SOC Arc in NMC PDF Status Colour */}
         {clamped > 0.5 && (
           <path
             d={describeArc(cx, cy, r, 180, Math.max(0, leftEndDeg))}
@@ -93,7 +91,7 @@ function ArchSocGauge({
           />
         )}
 
-        {/* Remaining Capacity Charcoal Arc */}
+        {/* Remaining Capacity Charcoal / Neutral Grey Arc */}
         {clamped < 99.5 && rightStartDeg > 1 && (
           <path
             d={describeArc(cx, cy, r, rightStartDeg, 0)}
@@ -105,17 +103,17 @@ function ArchSocGauge({
         )}
       </svg>
 
-      {/* Centered SOC Numeral & Status Caption inside the Arch */}
-      <div className="-mt-[68px] flex flex-col items-center text-center pb-1">
+      {/* Centered SOC Numeral & Accessible Status Pill inside the Arch */}
+      <div className="-mt-[70px] flex flex-col items-center text-center pb-1">
         <div
           className={`font-display text-[40px] sm:text-[44px] font-normal leading-none tracking-[-0.03em] tabular-nums ${
-            isOffline ? 'text-[#7D7B71]' : 'text-[#090909]'
+            isOffline ? 'text-[#6B7280]' : 'text-[#090909]'
           }`}
         >
           {Math.round(clamped)}%
         </div>
-        <div className="mt-1.5 text-[13px] font-medium text-[#5C6472]">
-          {isOffline ? 'Offline · Last known' : statusLabel}
+        <div className="mt-2">
+          <StatusIndicator status={status} size="sm" />
         </div>
       </div>
     </div>
@@ -140,13 +138,19 @@ export function BatteryInstrument({
     absCurrent < 0.05 ? '' : battery.currentAmps > 0 ? '+' : '−';
   const currentNum = absCurrent < 0.05 ? '0.0' : absCurrent.toFixed(1);
 
-  const currentTone = isOffline
-    ? 'text-[#8E9096]'
-    : battery.currentAmps > 0.2
-    ? 'text-[#4ADE80]'
-    : battery.currentAmps < -0.2
-    ? 'text-[#60A5FA]'
-    : 'text-[#F6F5EE]';
+  // Strict NMC PDF status colour alignment for live vs greyed-out offline current
+  const currentTone =
+    effectiveStatus === 'offline'
+      ? 'text-[#6B7280]'
+      : effectiveStatus === 'charging'
+      ? 'text-[#4ADE80]'
+      : effectiveStatus === 'discharging'
+      ? 'text-[#60A5FA]'
+      : effectiveStatus === 'low'
+      ? 'text-[#FBBF24]'
+      : effectiveStatus === 'fault'
+      ? 'text-[#FCA5A5]'
+      : 'text-[#D1D5DB]';
 
   const hasCoords =
     battery.location.lat != null && battery.location.lng != null;
@@ -174,16 +178,12 @@ export function BatteryInstrument({
             </span>
             <span>·</span>
             <span className="truncate">
-              {isOffline ? 'Seen ' : ''}
+              {isOffline ? 'Last seen ' : 'Updated '}
               {formatDateTimeIST(
                 isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
               )}
             </span>
           </div>
-        </div>
-
-        <div className="shrink-0 sm:hidden">
-          <StatusIndicator status={effectiveStatus} size="sm" />
         </div>
       </div>
 
@@ -200,7 +200,7 @@ export function BatteryInstrument({
 
         <ArchSocGauge
           soc={clampedSoc}
-          statusLabel={meta.label}
+          status={effectiveStatus}
           activeHex={meta.hex}
           isOffline={isOffline}
         />
@@ -220,45 +220,70 @@ export function BatteryInstrument({
         aria-label="Battery electrical telemetry"
         className="nmc-vessel-dark rounded-[28px] px-5 py-6 sm:px-7 sm:py-7 space-y-5"
       >
-        {/* Top Row matching "Session History  2/8" */}
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-display text-[19px] font-normal text-[#F6F5EE]">
+          <h2
+            className={`font-display text-[19px] font-normal ${
+              isOffline ? 'text-[#9CA3AF]' : 'text-[#F6F5EE]'
+            }`}
+          >
             {isOffline ? 'Last Known Telemetry' : 'Battery Telemetry'}
           </h2>
-          <span className="font-display text-[26px] font-light text-[#F6F5EE]/90 tracking-[-0.02em] tabular-nums">
+          <span
+            className={`font-display text-[26px] font-light tracking-[-0.02em] tabular-nums ${
+              isOffline ? 'text-[#6B7280]' : 'text-[#F6F5EE]/90'
+            }`}
+          >
             60V/{battery.capacityAh}Ah
           </span>
         </div>
 
         {/* Primary Electrical Readout: Terminal Voltage & Current */}
         <div className="grid grid-cols-2 gap-3 pt-0.5">
-          <div className="rounded-[20px] bg-white/[0.055] px-4 py-3.5 space-y-1">
-            <div className="text-[11.5px] text-[#AFAE9E]">Terminal Voltage</div>
+          <div
+            className={`rounded-[20px] px-4 py-3.5 space-y-1 ${
+              isOffline
+                ? 'bg-white/[0.03] border border-white/[0.06]'
+                : 'bg-white/[0.055]'
+            }`}
+          >
+            <div className="text-[11.5px] text-[#9CA3AF]">Terminal Voltage</div>
             <div className="flex items-baseline gap-1 tabular-nums">
               <span
                 className={`font-display text-[27px] sm:text-[31px] font-normal tracking-[-0.025em] leading-none ${
-                  isOffline ? 'text-[#8E9096]' : 'text-[#F6F5EE]'
+                  isOffline ? 'text-[#6B7280]' : 'text-[#F6F5EE]'
                 }`}
               >
                 {battery.terminalVoltage.toFixed(1)}
               </span>
-              <span className="font-mono text-[12.5px] text-[#AFAE9E]">V</span>
+              <span
+                className={`font-mono text-[12.5px] ${
+                  isOffline ? 'text-[#6B7280]' : 'text-[#AFAE9E]'
+                }`}
+              >
+                V
+              </span>
             </div>
-            <div className="text-[11px] text-[#AFAE9E] flex items-center gap-1.5 flex-wrap pt-0.5">
-              <span>{isOffline ? 'Stale reading' : 'Daly BMS pack'}</span>
+            <div className="text-[11px] text-[#9CA3AF] flex items-center gap-1.5 flex-wrap pt-0.5">
+              <span>{isOffline ? 'Last known · Stale' : 'Daly BMS pack'}</span>
               <button
                 type="button"
                 onClick={() => setShowVoltageInfo((v) => !v)}
                 aria-expanded={showVoltageInfo}
-                className="text-[#E9AB32] underline underline-offset-2 cursor-pointer"
+                className="text-[#D6D4C8] hover:text-white underline underline-offset-2 cursor-pointer"
               >
                 {showVoltageInfo ? 'Hide' : 'Info'}
               </button>
             </div>
           </div>
 
-          <div className="rounded-[20px] bg-white/[0.055] px-4 py-3.5 space-y-1">
-            <div className="text-[11.5px] text-[#AFAE9E]">Current</div>
+          <div
+            className={`rounded-[20px] px-4 py-3.5 space-y-1 ${
+              isOffline
+                ? 'bg-white/[0.03] border border-white/[0.06]'
+                : 'bg-white/[0.055]'
+            }`}
+          >
+            <div className="text-[11.5px] text-[#9CA3AF]">Current</div>
             <div className="flex items-baseline gap-1 tabular-nums">
               <span
                 className={`font-display text-[27px] sm:text-[31px] font-normal tracking-[-0.025em] leading-none ${currentTone}`}
@@ -266,9 +291,15 @@ export function BatteryInstrument({
                 {currentSign}
                 {currentNum}
               </span>
-              <span className="font-mono text-[12.5px] text-[#AFAE9E]">A</span>
+              <span
+                className={`font-mono text-[12.5px] ${
+                  isOffline ? 'text-[#6B7280]' : 'text-[#AFAE9E]'
+                }`}
+              >
+                A
+              </span>
             </div>
-            <div className="text-[11px] text-[#AFAE9E] pt-0.5">
+            <div className="text-[11px] text-[#9CA3AF] pt-0.5">
               {explainCurrentDirection(battery.currentAmps, isOffline)}
             </div>
           </div>
@@ -286,45 +317,63 @@ export function BatteryInstrument({
           {/* Charging Status Row */}
           <div className="py-3.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-full bg-[#F2EFE2] text-[#090909] flex items-center justify-center shrink-0">
-                <Zap className="w-4 h-4" strokeWidth={1.75} />
+              <div
+                className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border"
+                style={{
+                  backgroundColor: `${meta.hex}22`,
+                  borderColor: `${meta.hex}66`,
+                  color: isOffline ? '#9CA3AF' : meta.hex,
+                }}
+              >
+                <Zap className="w-4 h-4" strokeWidth={1.9} />
               </div>
               <div className="min-w-0">
-                <div className="text-[14px] font-medium text-[#F6F5EE] truncate">
-                  Charging status · {meta.label}
+                <div
+                  className={`text-[14px] font-medium truncate ${
+                    isOffline ? 'text-[#9CA3AF]' : 'text-[#F6F5EE]'
+                  }`}
+                >
+                  Charging status
                 </div>
-                <div className="text-[12px] text-[#AFAE9E] truncate">
-                  16S 21700 NMC · {isOffline ? 'Values greyed out (>10m)' : 'Reporting normally'}
+                <div className="text-[12px] text-[#9CA3AF] truncate">
+                  16S 21700 · {isOffline ? 'Stale (>10m)' : 'Live BMS'}
                 </div>
               </div>
             </div>
-            <span
-              className="w-2.5 h-2.5 rounded-full shrink-0"
-              style={{ backgroundColor: meta.hex }}
-            />
+            <StatusIndicator status={effectiveStatus} size="sm" variant="dark" />
           </div>
 
-          {/* Last Trip Preview Row (visible on mobile; desktop also shows full side panel) */}
+          {/* Last Trip Preview Row */}
           <button
             type="button"
             onClick={onOpenTrips}
             className="w-full py-3.5 flex items-center justify-between gap-3 text-left group cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-full bg-[#F2EFE2] text-[#090909] flex items-center justify-center shrink-0 group-hover:bg-[#E9AB32] transition-colors">
+              <div
+                className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                  isOffline
+                    ? 'bg-[#374151] text-[#9CA3AF]'
+                    : 'bg-[#F2EFE2] text-[#090909] group-hover:bg-white'
+                }`}
+              >
                 <Route className="w-4 h-4" strokeWidth={1.75} />
               </div>
               <div className="min-w-0">
-                <div className="text-[14px] font-medium text-[#F6F5EE] tabular-nums">
+                <div
+                  className={`text-[14px] font-medium tabular-nums ${
+                    isOffline ? 'text-[#8E929B]' : 'text-[#F6F5EE]'
+                  }`}
+                >
                   Last trip · {formatKm(battery.trip.lastTripDistanceKm)}
                 </div>
-                <div className="text-[12px] text-[#AFAE9E] tabular-nums">
+                <div className="text-[12px] text-[#9CA3AF] tabular-nums">
                   {battery.trip.estimatedSharePct.toFixed(0)}% estimated share ·{' '}
                   {battery.trip.gnssSharePct.toFixed(0)}% GPS
                 </div>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 text-[12px] text-[#AFAE9E] group-hover:text-white shrink-0">
+            <span className="inline-flex items-center gap-1 text-[12px] text-[#D6D4C8] group-hover:text-white shrink-0">
               <span>Trips</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </span>
@@ -337,17 +386,27 @@ export function BatteryInstrument({
             className="w-full pt-3.5 pb-1 flex items-center justify-between gap-3 text-left group cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-full bg-[#F2EFE2] text-[#090909] flex items-center justify-center shrink-0 group-hover:bg-[#E9AB32] transition-colors">
+              <div
+                className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                  isOffline
+                    ? 'bg-[#374151] text-[#9CA3AF]'
+                    : 'bg-[#F2EFE2] text-[#090909] group-hover:bg-white'
+                }`}
+              >
                 <MapPin className="w-4 h-4" strokeWidth={1.75} />
               </div>
               <div className="min-w-0">
-                <div className="text-[14px] font-medium text-[#F6F5EE] truncate">
+                <div
+                  className={`text-[14px] font-medium truncate ${
+                    isOffline ? 'text-[#8E929B]' : 'text-[#F6F5EE]'
+                  }`}
+                >
                   {hasCoords
                     ? battery.location.locationName ??
                       `${battery.location.lat!.toFixed(4)}°, ${battery.location.lng!.toFixed(4)}°`
                     : 'Last known location unavailable'}
                 </div>
-                <div className="text-[12px] text-[#AFAE9E] truncate tabular-nums">
+                <div className="text-[12px] text-[#9CA3AF] truncate tabular-nums">
                   {battery.location.lastGnssFixIso
                     ? `Fix ${formatDateTimeIST(battery.location.lastGnssFixIso)}`
                     : 'Awaiting 1-min wake GNSS fix'}
@@ -355,11 +414,11 @@ export function BatteryInstrument({
               </div>
             </div>
             <div className="text-right shrink-0">
-              <div className="inline-flex items-center gap-1 text-[12px] text-[#E9AB32] group-hover:text-white">
+              <div className="inline-flex items-center gap-1 text-[12px] text-[#D6D4C8] group-hover:text-white">
                 <span>Map</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </div>
-              <div className="text-[10.5px] text-[#AFAE9E] tabular-nums">
+              <div className="text-[10.5px] text-[#9CA3AF] tabular-nums">
                 {locationFreshnessLabel}
               </div>
             </div>
@@ -367,7 +426,7 @@ export function BatteryInstrument({
         </div>
 
         {/* Bottom Timestamp Provenance */}
-        <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between font-mono text-[10.5px] text-[#AFAE9E] tabular-nums">
+        <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between font-mono text-[10.5px] text-[#9CA3AF] tabular-nums">
           <span>
             {isOffline ? 'Last seen: ' : 'Last updated: '}
             {formatDateTimeIST(

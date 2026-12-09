@@ -236,7 +236,7 @@ export function AuthScreen() {
                 onClick={() =>
                   enterDemoSession(email.trim() || 'aarav.mehta@voltmove.in')
                 }
-                className="w-full h-11 px-5 rounded-full bg-[#F5D061] hover:bg-[#E9AB32] active:scale-[0.99] text-[#090909] text-[13px] font-medium flex items-center justify-between transition cursor-pointer"
+                className="w-full h-11 px-5 rounded-full bg-[#EFECE0] hover:bg-[#E5E1CE] active:scale-[0.99] border border-[#1E1F22]/20 text-[#090909] text-[13px] font-medium flex items-center justify-between transition cursor-pointer"
               >
                 <span>Explore with Illustrative Demo Data</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={1.75} />

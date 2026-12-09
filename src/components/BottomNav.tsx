@@ -1,9 +1,10 @@
-import { CustomerTab } from '../types/customer';
+import { BatteryStatus, CustomerTab } from '../types/customer';
+import { STATUS_APPEARANCE } from '../utils/formatters';
 
 interface NavBarProps {
   activeTab: CustomerTab;
   onSelectTab: (tab: CustomerTab) => void;
-  hasAlert?: boolean;
+  alertStatus?: BatteryStatus | null;
 }
 
 function HomeIcon({ active }: { active: boolean }) {
@@ -88,7 +89,13 @@ const NAV_ITEMS: Array<{
   { id: 'account', label: 'Account', renderIcon: (a) => <AccountIcon active={a} /> },
 ];
 
-export function MobileBottomNav({ activeTab, onSelectTab, hasAlert }: NavBarProps) {
+export function MobileBottomNav({ activeTab, onSelectTab, alertStatus }: NavBarProps) {
+  const alertDotHex = alertStatus
+    ? alertStatus === 'offline'
+      ? '#9CA3AF'
+      : STATUS_APPEARANCE[alertStatus].hex
+    : null;
+
   return (
     <div className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-3 pb-safe pointer-events-none">
       <nav
@@ -111,8 +118,11 @@ export function MobileBottomNav({ activeTab, onSelectTab, hasAlert }: NavBarProp
             >
               <div className="relative">
                 {renderIcon(active)}
-                {id === 'home' && hasAlert && (
-                  <span className="absolute -top-0.5 -right-1.5 w-[6px] h-[6px] rounded-full bg-[#EF4444]" />
+                {id === 'home' && alertDotHex && (
+                  <span
+                    className="absolute -top-0.5 -right-1.5 w-[6.5px] h-[6.5px] rounded-full"
+                    style={{ backgroundColor: alertDotHex }}
+                  />
                 )}
               </div>
               <span className="text-[10px] font-medium leading-none">{label}</span>

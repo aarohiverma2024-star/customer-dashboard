@@ -1,10 +1,12 @@
 import { LogOut } from 'lucide-react';
-import { CustomerBattery } from '../types/customer';
+import { BatteryStatus, CustomerBattery } from '../types/customer';
 import { formatDateTimeIST } from '../utils/formatters';
+import { StatusIndicator } from './StatusIndicator';
 
 interface AccountViewProps {
   email: string;
   battery: CustomerBattery | null;
+  effectiveStatus: BatteryStatus | null;
   isDemoMode: boolean;
   onSignOut: () => void;
 }
@@ -12,10 +14,13 @@ interface AccountViewProps {
 export function AccountView({
   email,
   battery,
+  effectiveStatus,
   isDemoMode,
   onSignOut,
 }: AccountViewProps) {
   const initial = (email.trim()[0] ?? 'C').toUpperCase();
+  const isOffline = effectiveStatus === 'offline';
+  const packValueTone = isOffline ? 'text-[#6B7280]' : 'text-[#090909]';
 
   return (
     <div className="max-w-2xl mx-auto space-y-4 animate-view-enter">
@@ -26,7 +31,7 @@ export function AccountView({
         </h1>
       </div>
 
-      {/* Primary Profile & Assigned Pack Card (matching Dribbble Screen 1 Person Card) */}
+      {/* Primary Profile & Assigned Pack Card */}
       <section
         aria-label="Customer account and pack details"
         className="nmc-vessel-light rounded-[28px] p-5 sm:p-6 space-y-5"
@@ -41,9 +46,8 @@ export function AccountView({
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] text-[#7A786E]">Registered email</span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DCEFD6] text-[#166534] text-[11px] font-medium shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-                <span>{isDemoMode ? 'Demo' : 'Verified'}</span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#EFECE0] text-[#5C6472] text-[11px] font-medium shrink-0">
+                {isDemoMode ? 'Demo session' : 'Email verified'}
               </span>
             </div>
             <h2 className="font-display text-[16px] sm:text-[18px] font-medium text-[#090909] truncate leading-snug mt-0.5">
@@ -52,36 +56,49 @@ export function AccountView({
           </div>
         </div>
 
-        {/* 3-Column Assigned Hardware Attributes */}
+        {/* Assigned Hardware Attributes + Consistent NMC PDF Status Badge */}
         {battery ? (
           <>
-            <div className="grid grid-cols-3 gap-3 pt-1">
+            <div className="pt-3 border-t border-[#E6E3D6] flex items-center justify-between gap-2">
+              <span className="text-[12px] font-medium text-[#5C6472]">
+                Assigned battery pack
+              </span>
+              {effectiveStatus && (
+                <StatusIndicator status={effectiveStatus} size="sm" />
+              )}
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
               <div className="min-w-0">
                 <div className="text-[11.5px] text-[#8A887C]">Battery ID</div>
-                <div className="font-mono text-[13.5px] sm:text-[14.5px] font-medium text-[#090909] mt-1 truncate">
+                <div className={`font-mono text-[13.5px] sm:text-[14.5px] font-medium mt-1 truncate ${packValueTone}`}>
                   {battery.id}
                 </div>
               </div>
 
               <div className="min-w-0">
                 <div className="text-[11.5px] text-[#8A887C]">Nickname</div>
-                <div className="text-[13.5px] sm:text-[14.5px] font-medium text-[#090909] mt-1 truncate">
+                <div className={`text-[13.5px] sm:text-[14.5px] font-medium mt-1 truncate ${packValueTone}`}>
                   {battery.nickname}
                 </div>
               </div>
 
               <div className="min-w-0">
                 <div className="text-[11.5px] text-[#8A887C]">Pack spec</div>
-                <div className="text-[13.5px] sm:text-[14.5px] font-medium text-[#090909] mt-1 tabular-nums truncate">
+                <div className={`text-[13.5px] sm:text-[14.5px] font-medium mt-1 tabular-nums truncate ${packValueTone}`}>
                   60V · {battery.capacityAh}Ah
                 </div>
               </div>
             </div>
 
             <div className="pt-3 border-t border-[#E6E3D6] flex flex-wrap items-center justify-between gap-2 text-[12px] tabular-nums">
-              <span className="text-[#8A887C]">Last updated</span>
-              <span className="font-mono font-medium text-[#090909]">
-                {formatDateTimeIST(battery.lastUpdatedIso)}
+              <span className="text-[#8A887C]">
+                {isOffline ? 'Last seen' : 'Last updated'}
+              </span>
+              <span className={`font-mono font-medium ${packValueTone}`}>
+                {formatDateTimeIST(
+                  isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
+                )}
               </span>
             </div>
           </>
