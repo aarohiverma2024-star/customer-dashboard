@@ -34,15 +34,15 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
   return (
     <section
       aria-label="Last charge session"
-      className="bg-white border border-[#E6EAF0] rounded-[12px] overflow-hidden"
+      className="max-w-2xl mx-auto nmc-vessel-light rounded-[28px] p-5 sm:p-6 space-y-4"
     >
-      <div className="px-5 sm:px-7 py-4 border-b border-[#E6EAF0] flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-[16px] font-semibold text-[#101B2D]">
+          <h2 className="font-display text-[18px] font-medium text-[#090909]">
             Last charge session
           </h2>
           {showTime && battery.lastChargeSession && (
-            <p className="font-mono text-[11.5px] text-[#536278] mt-0.5 tabular-nums">
+            <p className="font-mono text-[11.5px] text-[#5C6472] mt-0.5 tabular-nums">
               Completed {formatDateTimeIST(battery.lastChargeSession.endTimeIso)} ·{' '}
               {battery.lastChargeSession.durationMins} min (+
               {battery.lastChargeSession.energyAddedKwh.toFixed(2)} kWh)
@@ -51,13 +51,13 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
         </div>
 
         {showGraph && (
-          <div className="flex items-center gap-4 text-[11.5px] text-[#536278]">
+          <div className="flex items-center gap-4 text-[11.5px] text-[#5C6472]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-[2px] bg-[#356AE6]" />
+              <span className="w-3 h-[2px] bg-[#1E1F22]" />
               Terminal Voltage (V)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-[2px] bg-[#10B981]" />
+              <span className="w-3 h-[2px] bg-[#16A34A]" />
               Current (A)
             </span>
           </div>
@@ -65,16 +65,16 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
       </div>
 
       {showGraph && battery.chargeHistory && (
-        <div className="h-[230px] w-full px-3 pt-4 pb-2">
+        <div className="h-[230px] w-full rounded-[20px] bg-white p-3">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={battery.chargeHistory}
               margin={{ top: 6, right: 4, left: -16, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="2 4" stroke="#EEF2F6" vertical={false} />
+              <CartesianGrid strokeDasharray="2 4" stroke="#ECEAD9" vertical={false} />
               <XAxis
                 dataKey="time"
-                tick={{ fontSize: 10.5, fill: '#536278' }}
+                tick={{ fontSize: 10.5, fill: '#7A786E' }}
                 tickLine={false}
                 axisLine={false}
               />
@@ -82,7 +82,7 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
                 yAxisId="v"
                 orientation="left"
                 domain={['dataMin - 1', 'dataMax + 1']}
-                tick={{ fontSize: 10.5, fill: '#356AE6' }}
+                tick={{ fontSize: 10.5, fill: '#090909' }}
                 tickLine={false}
                 axisLine={false}
                 unit=" V"
@@ -90,19 +90,19 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
               <YAxis
                 yAxisId="a"
                 orientation="right"
-                tick={{ fontSize: 10.5, fill: '#059669' }}
+                tick={{ fontSize: 10.5, fill: '#16A34A' }}
                 tickLine={false}
                 axisLine={false}
                 unit=" A"
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#101B2D',
+                  backgroundColor: '#1E1F22',
                   border: 'none',
-                  borderRadius: '8px',
-                  padding: '8px 10px',
+                  borderRadius: '14px',
+                  padding: '8px 12px',
                   fontSize: '11.5px',
-                  color: '#F8FAFC',
+                  color: '#F6F5EE',
                 }}
                 formatter={(value: number, name: string) => {
                   if (name === 'Terminal Voltage') return [`${value.toFixed(1)} V`, name];
@@ -111,14 +111,14 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
                 }}
                 labelFormatter={(label) => `${label} IST`}
               />
-              <ReferenceLine yAxisId="a" y={0} stroke="#CBD5E1" strokeDasharray="3 3" />
+              <ReferenceLine yAxisId="a" y={0} stroke="#D5D2C4" strokeDasharray="3 3" />
               <Line
                 yAxisId="v"
                 type="monotone"
                 dataKey="terminalVoltage"
                 name="Terminal Voltage"
-                stroke="#356AE6"
-                strokeWidth={1.8}
+                stroke="#1E1F22"
+                strokeWidth={2}
                 dot={false}
               />
               <Line
@@ -126,8 +126,8 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
                 type="monotone"
                 dataKey="current"
                 name="Current"
-                stroke="#10B981"
-                strokeWidth={1.8}
+                stroke="#22C55E"
+                strokeWidth={2}
                 dot={false}
               />
             </ComposedChart>
@@ -135,11 +135,8 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
         </div>
       )}
 
-      <div className="px-5 sm:px-7 py-2.5 border-t border-[#E6EAF0] bg-white font-mono text-[11px] text-[#536278] tabular-nums">
-        Last updated:{' '}
-        <span className="font-medium text-[#101B2D]">
-          {formatDateTimeIST(battery.lastUpdatedIso)}
-        </span>
+      <div className="font-mono text-[11px] text-[#7A786E] tabular-nums">
+        Last updated {formatDateTimeIST(battery.lastUpdatedIso)}
       </div>
     </section>
   );
