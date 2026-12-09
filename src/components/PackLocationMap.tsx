@@ -352,7 +352,7 @@ export function PackLocationMap({
                   : 'No radius'}
               </div>
               <div className="text-[11.5px] text-[#7A786E] truncate">
-                1-min wake GNSS
+                Accuracy radius
               </div>
             </div>
           </div>

@@ -31,26 +31,25 @@ export function AccountView({
         aria-label="Customer account and pack details"
         className="nmc-vessel-light rounded-[28px] p-5 sm:p-6 space-y-5"
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div
-              aria-hidden="true"
-              className="w-12 h-12 rounded-full bg-[#1E1F22] text-[#F6F5EE] font-display flex items-center justify-center text-[17px] font-medium shrink-0"
-            >
-              {initial}
-            </div>
-            <div className="min-w-0">
-              <div className="text-[12px] text-[#7A786E]">Registered email</div>
-              <h2 className="font-display text-[16.5px] sm:text-[18.5px] font-medium text-[#090909] break-all leading-snug">
-                {email}
-              </h2>
-            </div>
+        <div className="flex items-center gap-3.5">
+          <div
+            aria-hidden="true"
+            className="w-12 h-12 rounded-full bg-[#1E1F22] text-[#F6F5EE] font-display flex items-center justify-center text-[17px] font-medium shrink-0"
+          >
+            {initial}
           </div>
-
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCEFD6] text-[#166534] text-[11.5px] font-medium shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-            <span>{isDemoMode ? 'Demo' : 'Verified'}</span>
-          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] text-[#7A786E]">Registered email</span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DCEFD6] text-[#166534] text-[11px] font-medium shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+                <span>{isDemoMode ? 'Demo' : 'Verified'}</span>
+              </span>
+            </div>
+            <h2 className="font-display text-[16px] sm:text-[18px] font-medium text-[#090909] truncate leading-snug mt-0.5">
+              {email}
+            </h2>
+          </div>
         </div>
 
         {/* 3-Column Assigned Hardware Attributes */}

@@ -65,8 +65,10 @@ function ArchSocGauge({
   const remainingColor = isOffline ? '#C9C6B8' : '#222326';
   const fillColor = isOffline ? '#7B7E86' : activeHex;
 
-  // Gap in degrees between filled arc and dark remaining arc (exact Nixtio visual split)
-  const gapDeg = clamped > 3 && clamped < 97 ? 13 : 0;
+  // Gap in degrees between filled arc and dark remaining arc.
+  // Round caps add ~6.8° on each side, so 20° center-to-center leaves a crisp ~10px gap
+  // matching the Nixtio Dribbble Screen 3 ("78%") arch gauge.
+  const gapDeg = clamped > 4 && clamped < 96 ? 20 : 0;
   const activeSweep = (clamped / 100) * (180 - gapDeg);
 
   const leftEndDeg = 180 - activeSweep;
@@ -166,13 +168,13 @@ export function BatteryInstrument({
           <h1 className="font-display text-[32px] sm:text-[38px] font-light text-[#090909] tracking-[-0.028em] leading-[1.08] truncate">
             {battery.nickname}
           </h1>
-          <div className="mt-1 flex items-center gap-1.5 flex-wrap text-[12px] text-[#5C6472] tabular-nums">
-            <span className="font-mono font-medium text-[#090909] whitespace-nowrap">
+          <div className="mt-1 flex items-center gap-1.5 text-[11.5px] sm:text-[12px] text-[#5C6472] tabular-nums whitespace-nowrap overflow-hidden">
+            <span className="font-mono font-medium text-[#090909]">
               {battery.id}
             </span>
             <span>·</span>
-            <span>
-              {isOffline ? 'Last seen ' : 'Updated '}
+            <span className="truncate">
+              {isOffline ? 'Seen ' : ''}
               {formatDateTimeIST(
                 isOffline ? battery.lastSeenIso : battery.lastUpdatedIso
               )}

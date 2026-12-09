@@ -267,7 +267,7 @@ export const STATUS_APPEARANCE: Record<BatteryStatus, StatusAppearance> = {
 
 export function explainCurrentDirection(amps: number, isOffline: boolean): string {
   if (isOffline) return 'Last known current';
-  if (amps > 0.2) return 'Positive (+) · Charging';
-  if (amps < -0.2) return 'Negative (−) · Discharging';
+  if (amps > 0.2) return 'Positive · Charging';
+  if (amps < -0.2) return 'Negative · Discharging';
   return 'Zero draw · Parked';
 }
