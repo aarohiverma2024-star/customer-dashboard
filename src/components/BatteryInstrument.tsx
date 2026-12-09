@@ -56,12 +56,14 @@ export function BatteryInstrument({
           <h1 className="font-display text-[20px] sm:text-[23px] font-semibold text-[#101B2D] tracking-[-0.025em] leading-tight truncate">
             {battery.nickname}
           </h1>
-          <div className="mt-1 flex items-center gap-2 font-mono text-[11.5px] text-[#536278]">
-            <span className="font-medium text-[#101B2D]">{battery.id}</span>
+          <div className="mt-1 flex items-center gap-x-1.5 gap-y-0.5 flex-wrap font-mono text-[11.5px] text-[#536278]">
+            <span className="font-medium text-[#101B2D] whitespace-nowrap">
+              {battery.id}
+            </span>
             <span className="text-[#CBD5E1]">·</span>
-            <span>60V 16S</span>
+            <span className="whitespace-nowrap">60V 16S</span>
             <span className="text-[#CBD5E1]">·</span>
-            <span>{battery.capacityAh}Ah</span>
+            <span className="whitespace-nowrap">{battery.capacityAh}Ah</span>
           </div>
         </div>
 
@@ -196,7 +198,7 @@ export function BatteryInstrument({
               </span>
             </div>
             <div className="text-[11.5px] text-[#536278] flex items-center gap-1.5 flex-wrap">
-              <span>{isOffline ? 'Last known voltage' : 'Pack terminal (Daly BMS)'}</span>
+              <span>{isOffline ? 'Last known voltage' : 'Daly BMS terminal'}</span>
               <button
                 type="button"
                 onClick={() => setShowVoltageInfo((v) => !v)}

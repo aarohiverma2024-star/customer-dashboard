@@ -39,12 +39,13 @@ export function HeaderBar({
       {/* Honest sample-data notice when local .env is unconfigured (no developer controls) */}
       {isDemoMode && (
         <div className="bg-[#0B1220] text-[#CBD5E1]">
-          <div className="max-w-5xl mx-auto px-4 sm:px-8 h-6 flex items-center justify-between text-[10.5px]">
-            <span className="font-mono tracking-[0.02em] text-white/90">
+          <div className="max-w-5xl mx-auto px-4 sm:px-8 h-6 flex items-center justify-between gap-3 text-[10.5px]">
+            <span className="font-mono tracking-[0.02em] text-white/95 whitespace-nowrap shrink-0">
               Illustrative Demo Data
             </span>
-            <span className="text-[#94A3B8] truncate ml-3">
-              Sample readings · Live backend not configured
+            <span className="text-[#94A3B8] truncate whitespace-nowrap">
+              Sample readings
+              <span className="hidden sm:inline"> · Live backend not configured</span>
             </span>
           </div>
         </div>
