@@ -34,15 +34,15 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
   return (
     <section
       aria-label="Last charge session"
-      className="pt-6 border-t border-[#ECEFF4] space-y-4"
+      className="bg-white border border-[#E6EAF0] rounded-[12px] overflow-hidden"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="px-5 sm:px-7 py-4 border-b border-[#E6EAF0] flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[17px] font-medium text-[#0B1220]">
+          <h2 className="font-display text-[16px] font-semibold text-[#101B2D]">
             Last charge session
           </h2>
           {showTime && battery.lastChargeSession && (
-            <p className="text-[12.5px] text-[#64748B] mt-0.5 tabular-nums">
+            <p className="font-mono text-[11.5px] text-[#536278] mt-0.5 tabular-nums">
               Completed {formatDateTimeIST(battery.lastChargeSession.endTimeIso)} ·{' '}
               {battery.lastChargeSession.durationMins} min (+
               {battery.lastChargeSession.energyAddedKwh.toFixed(2)} kWh)
@@ -51,13 +51,13 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
         </div>
 
         {showGraph && (
-          <div className="flex items-center gap-4 text-[11.5px] text-[#64748B]">
+          <div className="flex items-center gap-4 text-[11.5px] text-[#536278]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-[1.5px] bg-[#0B1220]" />
+              <span className="w-3 h-[2px] bg-[#356AE6]" />
               Terminal Voltage (V)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-[1.5px] bg-[#10B981]" />
+              <span className="w-3 h-[2px] bg-[#10B981]" />
               Current (A)
             </span>
           </div>
@@ -65,16 +65,16 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
       </div>
 
       {showGraph && battery.chargeHistory && (
-        <div className="h-[230px] w-full rounded-xl bg-[#F5F7FA] p-4">
+        <div className="h-[230px] w-full px-3 pt-4 pb-2">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={battery.chargeHistory}
               margin={{ top: 6, right: 4, left: -16, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="2 4" stroke="#E2E8F0" vertical={false} />
+              <CartesianGrid strokeDasharray="2 4" stroke="#EEF2F6" vertical={false} />
               <XAxis
                 dataKey="time"
-                tick={{ fontSize: 10.5, fill: '#64748B' }}
+                tick={{ fontSize: 10.5, fill: '#536278' }}
                 tickLine={false}
                 axisLine={false}
               />
@@ -82,7 +82,7 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
                 yAxisId="v"
                 orientation="left"
                 domain={['dataMin - 1', 'dataMax + 1']}
-                tick={{ fontSize: 10.5, fill: '#0B1220' }}
+                tick={{ fontSize: 10.5, fill: '#356AE6' }}
                 tickLine={false}
                 axisLine={false}
                 unit=" V"
@@ -97,7 +97,7 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#0B1220',
+                  backgroundColor: '#101B2D',
                   border: 'none',
                   borderRadius: '8px',
                   padding: '8px 10px',
@@ -117,8 +117,8 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
                 type="monotone"
                 dataKey="terminalVoltage"
                 name="Terminal Voltage"
-                stroke="#0B1220"
-                strokeWidth={1.75}
+                stroke="#356AE6"
+                strokeWidth={1.8}
                 dot={false}
               />
               <Line
@@ -127,7 +127,7 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
                 dataKey="current"
                 name="Current"
                 stroke="#10B981"
-                strokeWidth={1.75}
+                strokeWidth={1.8}
                 dot={false}
               />
             </ComposedChart>
@@ -135,8 +135,11 @@ export function ChargeSessionPanel({ battery }: ChargeSessionPanelProps) {
         </div>
       )}
 
-      <div className="text-[11.5px] text-[#64748B] tabular-nums">
-        Last updated {formatDateTimeIST(battery.lastUpdatedIso)}
+      <div className="px-5 sm:px-7 py-2.5 border-t border-[#E6EAF0] bg-white font-mono text-[11px] text-[#536278] tabular-nums">
+        Last updated:{' '}
+        <span className="font-medium text-[#101B2D]">
+          {formatDateTimeIST(battery.lastUpdatedIso)}
+        </span>
       </div>
     </section>
   );
