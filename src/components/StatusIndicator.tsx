@@ -11,14 +11,13 @@ export function StatusIndicator({ status, size = 'md' }: StatusIndicatorProps) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[6px] border font-medium whitespace-nowrap ${meta.surfaceBg} ${meta.border} ${meta.text} ${
-        size === 'sm' ? 'px-2 py-0.5 text-[11.5px]' : 'px-2.5 py-1 text-[12px]'
+      className={`inline-flex items-center gap-1.5 rounded-full font-medium whitespace-nowrap ${meta.surfaceBg} ${meta.text} ${
+        size === 'sm' ? 'px-2.5 py-1 text-[11.5px]' : 'px-3 py-1 text-[12px]'
       }`}
     >
       <span
         aria-hidden="true"
-        className="w-[6.5px] h-[6.5px] rounded-full shrink-0"
-        style={{ backgroundColor: meta.hex }}
+        className={`w-[6px] h-[6px] rounded-full shrink-0 ${meta.dot}`}
       />
       <span>{meta.label}</span>
     </span>

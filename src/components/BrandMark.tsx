@@ -5,7 +5,7 @@ export function BrandMark({
   className?: string;
   inverted?: boolean;
 }) {
-  const primary = inverted ? '#FFFFFF' : '#0B1220';
+  const primary = inverted ? '#F6F5EE' : '#090909';
   return (
     <svg
       viewBox="0 0 22 22"
@@ -14,20 +14,32 @@ export function BrandMark({
       aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
     >
-      {/* Precision battery enclosure frame + active terminal cell */}
       <rect
         x="2"
         y="4.5"
         width="18"
         height="13"
-        rx="2"
+        rx="3.5"
         stroke={primary}
-        strokeWidth="1.75"
+        strokeWidth="1.7"
       />
-      <path d="M7 3V4.5M15 3V4.5" stroke={primary} strokeWidth="1.75" strokeLinecap="round" />
-      <rect x="5" y="7.5" width="3.2" height="7" rx="0.6" fill="#3B82F6" />
-      <rect x="9.4" y="7.5" width="3.2" height="7" rx="0.6" fill={primary} />
-      <rect x="13.8" y="7.5" width="3.2" height="7" rx="0.6" fill={primary} fillOpacity="0.35" />
+      <path
+        d="M7.2 3V4.5M14.8 3V4.5"
+        stroke={primary}
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <rect x="5.2" y="7.8" width="3.1" height="6.4" rx="1" fill="#E9AB32" />
+      <rect x="9.45" y="7.8" width="3.1" height="6.4" rx="1" fill={primary} />
+      <rect
+        x="13.7"
+        y="7.8"
+        width="3.1"
+        height="6.4"
+        rx="1"
+        fill={primary}
+        fillOpacity="0.32"
+      />
     </svg>
   );
 }
